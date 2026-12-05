@@ -44,7 +44,8 @@
     "focus": "Practical Java APIs, annotations, Maven, testing and logging. Spring Boot and Angular in depth, basic system design. Resume, start applying.",
     "lessons": [
       "spring/01-ioc-di",
-      "angular/01-components-binding"
+      "angular/01-components-binding",
+      "java/15-date-io-regex"
     ]
   },
   {

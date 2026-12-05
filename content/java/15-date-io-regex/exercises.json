@@ -1,0 +1,72 @@
+[
+  {
+    "id": "ex1",
+    "type": "predict",
+    "title": "Date and time arithmetic",
+    "prompt": "Predict all eight lines.",
+    "file": "ex1.java",
+    "hints": [
+      "`java.time` objects are immutable: `d.plusDays(1)` returns a new date, which is thrown away here.",
+      "Adding one month to January 31st can't give February 31st. The day is clamped to the last valid day. Is 2024 a leap year?",
+      "`Period.between` counts whole years, then months, then the leftover days. `ChronoUnit.DAYS.between(a, b)` excludes the end date.",
+      "`MMM` with `Locale.ENGLISH` gives a 3-letter month. `toMinutesPart()` is the minutes left after removing whole hours."
+    ],
+    "explanation": "`d` is still `2024-01-31`, because `plusDays` returned a new object that nobody stored. Jan 31 + 1 month is clamped to `2024-02-29`, and 2024 is a leap year → `true`. From 2023-11-20 to 2025-02-25: 1 year (to 2024-11-20), 3 months (to 2025-02-20), 5 days → `1y 3m 5d`. Dec 1 to Dec 25 is `24` days. 2026-12-05 is a `SATURDAY`. The formatter prints `07 Mar 2026, 18:05`. 4000 seconds is 1 hour and 66 minutes → 1 hour with `6` minutes left over (and 40 seconds): `1h 6m`."
+  },
+  {
+    "id": "ex2",
+    "type": "predict",
+    "title": "Regex: matches, find, groups",
+    "prompt": "Predict all eight lines. Two of them are well-known traps.",
+    "file": "ex2.java",
+    "hints": [
+      "`String.matches` must match the **whole** string. `find()` looks for a match anywhere.",
+      "`replaceAll(\"\\\\d+\", ...)` replaces each **run** of digits, not each digit.",
+      "In a regex, `.` means \"any character\". What's left after splitting on every character? (`split` also drops empty strings at the end.)",
+      "In `replaceAll`, `$1`, `$2` and `$3` insert the captured groups in a new order."
+    ],
+    "explanation": "`\"abc123\".matches(\"\\\\d+\")` is `false` (the letters don't match), but `find()` finds `123` → `true`. Each run of digits becomes one `N`. Splitting `\"a, b,,c\"` on a comma plus optional spaces gives `[a, b, , c]`: the empty string between the two commas is kept. `split(\".\")` splits around **every** character and then drops the trailing empty strings, leaving an array of length `0`; use `split(\"\\\\.\")`. The `find()` loop prints both email users and domains. The last line reorders the date groups into `05/12/2026`."
+  },
+  {
+    "id": "ex3",
+    "type": "quiz",
+    "title": "A shared date formatter",
+    "prompt": "A service has `private static final SimpleDateFormat FMT = new SimpleDateFormat(\"dd/MM/yyyy\");` and uses it in every request. Under load, some parsed dates are corrupted, and there are occasional `NumberFormatException`s. Why, and what's the fix?",
+    "options": [
+      "The pattern is wrong; it should be `DD/mm/YYYY`",
+      "`SimpleDateFormat` keeps mutable internal state and isn't thread-safe; use an immutable `DateTimeFormatter` (safe as a `static final` constant)",
+      "`static final` fields can't be used from several threads",
+      "The JVM's default time zone changes during the request"
+    ],
+    "answer": 1,
+    "explanation": "`SimpleDateFormat` stores intermediate parsing results in its own fields (an internal `Calendar`), so two request threads using the same instance overwrite each other's state. `DateTimeFormatter` is immutable, so one shared constant is perfectly safe. The suggested pattern is also wrong: `DD` is the day of the **year**, `mm` is **minutes**, and `YYYY` is the *week-based* year, which differs from the calendar year around 1 January."
+  },
+  {
+    "id": "ex4",
+    "type": "java",
+    "title": "Business date rules",
+    "prompt": "`TODAY` is fixed at Saturday 2026-12-05. Implement:\n\n- `age(birth)`: full years\n- `daysToNextBirthday(birth)`: 0 if the birthday is today; if this year's birthday has passed, count to next year's\n- `addWorkingDays(from, n)`: skip Saturdays and Sundays\n\nExpected output:\n```\n28\n25\n20\n100\n0\n2026-12-07\n2026-12-11\n```",
+    "file": "ex4.java",
+    "solution": "ex4.solution.java",
+    "hints": [
+      "`Period.between(birth, TODAY).getYears()` handles \"has the birthday happened yet this year?\" for you.",
+      "Next birthday: `birth.withYear(TODAY.getYear())`. If that's before `TODAY`, add a year. Then use `ChronoUnit.DAYS.between(TODAY, next)`.",
+      "Working days: loop, move one day forward each time, and only count days whose `getDayOfWeek()` isn't `SATURDAY` or `SUNDAY`."
+    ],
+    "explanation": "Hand-made date maths (`days / 365`) breaks on leap years and month lengths. `Period` and `ChronoUnit` get it right. Notice the edge cases the expected output covers: a birthday tomorrow (`age` 25, not 26), a birthday today (`0` days), and a Friday plus 1 working day landing on Monday. Real systems also skip public holidays: you'd pass in a `Set<LocalDate>` of holidays and check `!holidays.contains(date)` in the same loop."
+  },
+  {
+    "id": "ex5",
+    "type": "java",
+    "title": "Parse a log file",
+    "prompt": "The program writes a small log file. Implement:\n\n1. a `static final Pattern` that captures the **level** and the **message** of a line like `2026-12-05 10:15:02 ERROR Payment failed for order 42`\n2. `countByLevel`: read the file with `Files.lines` (in try-with-resources) and count lines per level in a `TreeMap`, skipping lines that don't match\n3. `errorMessages`: the messages of the ERROR lines, in order\n\nExpected output:\n```\n{ERROR=2, INFO=2, WARN=1}\n[Payment failed for order 42, Database connection lost]\n```",
+    "file": "ex5.java",
+    "solution": "ex5.solution.java",
+    "hints": [
+      "Pattern: `^\\\\d{4}-\\\\d{2}-\\\\d{2} \\\\d{2}:\\\\d{2}:\\\\d{2} (INFO|WARN|ERROR) (.*)$`. Group 1 is the level, group 2 is the message.",
+      "`try (Stream<String> lines = Files.lines(file)) { return lines.map(LINE::matcher).filter(Matcher::matches)...; }`",
+      "Count with `Collectors.groupingBy(m -> m.group(1), TreeMap::new, Collectors.counting())`."
+    ],
+    "explanation": "`Files.lines` reads lazily, so the same code works on a 5 GB log without running out of memory, and try-with-resources closes the file even if parsing throws. The `Pattern` is compiled **once** and reused for every line; calling `line.matches(regex)` would compile it again for every line. Note that `matcher.matches()` has to be called before `group()` can be used, which is why the filter comes first."
+  }
+]

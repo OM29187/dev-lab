@@ -19,7 +19,8 @@
       "11-streams",
       "12-concurrency-basics",
       "13-concurrency-advanced",
-      "14-jvm-memory-gc"
+      "14-jvm-memory-gc",
+      "15-date-io-regex"
     ]
   },
   {
