@@ -1,0 +1,72 @@
+[
+  {
+    "id": "ex1",
+    "type": "predict",
+    "title": "Compose, combine, supply",
+    "prompt": "Predict all six lines.",
+    "file": "ex1.java",
+    "hints": [
+      "`f.andThen(g)` runs `f` first, then `g`. `f.compose(g)` runs `g` first, then `f`.",
+      "The predicate keeps words that are longer than 4 letters **and do not** start with `a`.",
+      "A `Supplier` runs its code every time you call `get()`. `ArrayList::new` creates a new list each time.",
+      "`Consumer.andThen` runs both consumers, one after the other, with the same input. `print` doesn't end the line."
+    ],
+    "explanation": "`plus2.andThen(times3)` is `(4 + 2) * 3 = 18`; `plus2.compose(times3)` is `4 * 3 + 2 = 14`. Only `banana` is longer than 4 letters without starting with `a`. Each `get()` builds a new `ArrayList`, so `a == b` is `false`. `add.apply(2, 3)` is `5`, then `+ \"OK\"` joins text → `5OK`. The combined consumer prints `[hey]` and then `3` on the same line → `[hey]3`."
+  },
+  {
+    "id": "ex2",
+    "type": "quiz",
+    "title": "Effectively final",
+    "prompt": "```java\nint count = 0;\nList<String> names = new ArrayList<>();\nRunnable r = () -> {\n    names.add(\"x\");   // line A\n    count++;          // line B\n};\n```\nWhich line stops this from compiling?",
+    "options": [
+      "Line A only",
+      "Line B only",
+      "Both lines",
+      "Neither: it compiles"
+    ],
+    "answer": 1,
+    "explanation": "A lambda can only use local variables that are effectively final, meaning never reassigned. `count++` reassigns `count`, so line B fails. Line A is fine: `names` is never reassigned, and the lambda only changes the **object** it points to. It's the same idea as `final` on a reference: the variable is locked, not the object. (Changing shared lists from lambdas can still be a bug when threads are involved.)"
+  },
+  {
+    "id": "ex3",
+    "type": "quiz",
+    "title": "Pick the functional interface",
+    "prompt": "Which built-in type fits `user -> user.getAge() >= 18`, where `user` is a `User`?",
+    "options": [
+      "`Function<User, Integer>`",
+      "`Supplier<Boolean>`",
+      "`Predicate<User>`",
+      "`Consumer<User>`"
+    ],
+    "answer": 2,
+    "explanation": "It takes a `User` and returns a `boolean`, so it's a `Predicate<User>` (`boolean test(User u)`). `Function<User, Boolean>` would also work, but `Predicate` is the idiomatic choice and gives you `and`, `or` and `negate`. A `Supplier` takes nothing, and a `Consumer` returns nothing. In an interview, describe the **shape**: input type → output type."
+  },
+  {
+    "id": "ex4",
+    "type": "java",
+    "title": "Write higher-order functions",
+    "prompt": "Implement four methods that take or return functions:\n\n- `applyTwice(f, x)` returns `f(f(x))`\n- `keep(items, rule)` returns a new list with the matching items (no streams)\n- `multiplier(n)` returns a function that multiplies by `n`\n- `pipeline(steps)` combines a list of functions into one, run left to right (an empty list returns the input unchanged)\n\nExpected output:\n```\n300\nhi!!\n[12, 7, 20]\n[a, b]\n21\nhello-big-world\nsame\n```",
+    "file": "ex4.java",
+    "solution": "ex4.solution.java",
+    "hints": [
+      "`applyTwice`: `return f.apply(f.apply(x));`",
+      "`multiplier`: return a lambda that uses `n`. That's a closure capturing an effectively final parameter.",
+      "`pipeline`: start with `Function.identity()` (returns its input), then for each step do `result = result.andThen(step);`."
+    ],
+    "explanation": "These are the building blocks of the Stream API: `keep` is `filter`, and `pipeline` is a fold/reduce over functions. `Function.identity()` is the neutral starting value for composition, just as `0` is for a sum. `multiplier(3)` returns a new function that remembers `n = 3`; a function that captures values from where it was created is called a **closure**."
+  },
+  {
+    "id": "ex5",
+    "type": "java",
+    "title": "Replace if/else with a map of lambdas",
+    "prompt": "`finalPrice` picks a discount with an `if/else` chain, and it's missing `BOGO`. Refactor it to look up a lambda in a `Map<String, UnaryOperator<Double>>` (or `Function<Double, Double>`). Unknown types must throw `IllegalArgumentException(\"unknown discount: \" + type)`.\n\nExpected output:\n```\n500.0\n450.0\n400.0\n0.0\n250.0\nunknown discount: BLACKFRIDAY\n```",
+    "file": "ex5.java",
+    "solution": "ex5.solution.java",
+    "hints": [
+      "Declare `private static final Map<String, UnaryOperator<Double>> RULES = Map.of(\"NONE\", p -> p, ...);`.",
+      "In `finalPrice`, call `RULES.get(type)`. If it's `null`, throw. Otherwise call `rule.apply(price)`.",
+      "`Math.max(0, price - 100)` returns a `double` here, because `price` is a `double`."
+    ],
+    "explanation": "Now adding a discount is one line in the map, and the lookup logic never changes: that's the **open/closed principle** (open for extension, closed for modification). In Spring you'd go one step further: each discount becomes a `@Component` implementing a `DiscountRule` interface, and Spring injects all of them as a `Map<String, DiscountRule>` keyed by bean name."
+  }
+]
