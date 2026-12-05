@@ -3,7 +3,7 @@
     "id": "java",
     "title": "Java Core",
     "icon": "☕",
-    "description": "Memory, Strings, OOP, Collections and exceptions: the questions every Java interview starts with.",
+    "description": "From types and memory to OOP, collections, streams, concurrency, the JVM and the everyday toolbox (Maven, tests, logging, JDBC).",
     "lessons": [
       "00-basics",
       "01-variables-memory",
