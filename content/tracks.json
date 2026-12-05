@@ -21,7 +21,8 @@
       "13-concurrency-advanced",
       "14-jvm-memory-gc",
       "15-date-io-regex",
-      "16-annotations-reflection"
+      "16-annotations-reflection",
+      "17-maven-testing-logging-jdbc"
     ]
   },
   {

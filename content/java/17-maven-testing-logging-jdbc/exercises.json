@@ -1,0 +1,71 @@
+[
+  {
+    "id": "ex1",
+    "type": "quiz",
+    "title": "Pick the Maven scope",
+    "prompt": "Your Spring Boot app needs **JUnit** (tests only) and the **PostgreSQL JDBC driver** (your code only uses `java.sql` / JPA interfaces, but the driver must be present when the app runs). Which scopes fit best?",
+    "options": [
+      "JUnit: `compile`; driver: `compile`",
+      "JUnit: `test`; driver: `runtime`",
+      "JUnit: `provided`; driver: `test`",
+      "JUnit: `runtime`; driver: `provided`"
+    ],
+    "answer": 1,
+    "explanation": "`test` keeps JUnit out of your main code and out of the packaged jar. `runtime` means \"not needed to compile, but ship it and put it on the classpath when running\", which is exactly a JDBC driver, since your code depends only on the interfaces. `provided` is for things the environment supplies (like the Servlet API on an external Tomcat). Using `compile` for everything works, but it bloats the jar and lets main code accidentally depend on test libraries."
+  },
+  {
+    "id": "ex2",
+    "type": "predict",
+    "title": "See SQL injection happen",
+    "prompt": "Predict the four SQL strings this code produces. Then think about what the database would do with lines 2 and 3.",
+    "file": "ex2.java",
+    "hints": [
+      "The input is pasted between the two single quotes, character for character.",
+      "In the second input, the `'` after `x` **closes** the string early, so the rest becomes SQL code.",
+      "With a prepared statement, the SQL text is fixed, and the input is sent separately as data."
+    ],
+    "explanation": "Line 2 becomes `WHERE name = 'x' OR '1'='1'`: the condition is always true, so it returns **every user**. That's the classic login bypass. Line 3 ends the statement and adds `DROP TABLE users`; `--` comments out the leftover quote. (Many drivers reject multiple statements, but you shouldn't rely on that.) With `PreparedStatement`, the SQL is always `... WHERE name = ?`, and the value is sent as **data**, so `x' OR '1'='1` is just an odd name that matches nobody. JPA's named parameters (`:name`) and Spring Data methods are safe for the same reason. Concatenating strings into JPQL or native queries is not."
+  },
+  {
+    "id": "ex3",
+    "type": "java",
+    "title": "Write your own test doubles",
+    "prompt": "`OrderService` depends on a `PaymentGateway` and an `EmailSender`. To unit-test it without a real payment provider or mail server, finish the two **fakes**:\n\n- `FakeGateway`: returns the value set with `willReturn(...)` and records each call as `\"orderId:amount\"`\n- `FakeEmail`: records each email as `\"to -> message\"`, and sends nothing\n\nDon't change `OrderService` or `main`. Expected output:\n```\nPASS success sends email\nPASS failure sends no email\nPASS invalid amount rejected\n```",
+    "file": "ex3.java",
+    "solution": "ex3.solution.java",
+    "hints": [
+      "`FakeGateway` needs a field such as `private boolean result;` that `willReturn` sets and `charge` returns.",
+      "In `charge`, first record the call: `charges.add(orderId + \":\" + amount);`.",
+      "`FakeEmail.send` only needs `sent.add(to + \" -> \" + message);`."
+    ],
+    "explanation": "This is what Mockito generates for you: `when(gateway.charge(\"A1\", 500)).thenReturn(true)` is your `willReturn`, and `verify(gateway).charge(\"A1\", 500)` / `verifyNoInteractions(email)` are your checks on the recorded lists. The design point is that **`OrderService` takes its dependencies through the constructor, as interfaces**. That's dependency injection, and it's what makes the class testable. A service that does `new StripeClient()` inside its methods can't be unit-tested this way."
+  },
+  {
+    "id": "ex4",
+    "type": "quiz",
+    "title": "The Maven lifecycle",
+    "prompt": "You run `mvn package` on a project with failing unit tests. What happens?",
+    "options": [
+      "The jar is built; tests only run in `mvn test`",
+      "Maven runs validate, compile and test; the tests fail, so the build stops and no jar is produced",
+      "Maven runs only the `package` phase and skips compilation if the classes exist",
+      "The jar is built and installed to `~/.m2`, then the tests run"
+    ],
+    "answer": 1,
+    "explanation": "Running a lifecycle phase runs **all earlier phases in order**: `validate → compile → test → package`. A failing test fails the build, so `package` never happens. That's a safety net, not an obstacle. `install` (copy to `~/.m2`) comes *after* `package` and wasn't requested. `-DskipTests` skips running tests, which is sometimes used in CI stages that already ran them, but don't make it a habit to hide failures."
+  },
+  {
+    "id": "ex5",
+    "type": "quiz",
+    "title": "Logging done right",
+    "prompt": "Which logging line is the best practice with SLF4J?",
+    "options": [
+      "`log.error(\"Payment failed: \" + e.getMessage());`",
+      "`System.out.println(\"Payment failed for \" + orderId + \" card \" + cardNumber);`",
+      "`log.error(\"Payment failed for order {}\", orderId, e);`",
+      "`log.debug(\"Payment failed for order \" + orderId + \", details: \" + bigObject.toString());`"
+    ],
+    "answer": 2,
+    "explanation": "Option C uses a `{}` placeholder (the message is only built if ERROR is enabled), the right level, and passes the exception as the **last argument**, so the full stack trace is logged. A loses the stack trace. B bypasses the logging framework (no levels, no files, no MDC) and leaks a card number, which is a serious compliance problem. D builds an expensive string even when DEBUG is off, and logs a failure at the wrong level."
+  }
+]
