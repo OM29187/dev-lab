@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ex1",
+    "type": "predict",
+    "title": "Lazy, one at a time, use once",
+    "prompt": "Predict every line, in order. This shows how streams *really* run.",
+    "file": "ex1.java",
+    "hints": [
+      "Intermediate operations are lazy. Building the pipeline prints nothing.",
+      "Once the terminal operation starts, each element goes through `filter` **and then** `map` before the next element starts.",
+      "`limit(2)` stops pulling elements as soon as it has two.",
+      "A stream can't be used twice."
+    ],
+    "explanation": "First `nothing has run yet`, because no terminal operation has been called. Then `toList()` pulls elements one at a time: `kiwi` passes the filter and is mapped right away; `fig` is filtered out (no `map` line); `banana` passes and is mapped. Now `limit(2)` is satisfied, so `plum` and `cherry` are **never looked at**. The result is `[KIWI, BANANA]`. Calling `count()` on the used stream throws `IllegalStateException`."
+  },
+  {
+    "id": "ex2",
+    "type": "predict",
+    "title": "flatMap, reduce and collectors",
+    "prompt": "Predict all seven lines.",
+    "file": "ex2.java",
+    "hints": [
+      "`flatMap(List::stream)` turns a list of lists into one stream of numbers.",
+      "`reduce(0, Integer::sum)` starts at 0 and adds each element.",
+      "`partitioningBy` always creates both keys, `false` first and then `true`. `joining(sep, prefix, suffix)` wraps the result.",
+      "`groupingBy` with `TreeMap::new` sorts the keys. `rangeClosed(1, 5)` includes 5."
+    ],
+    "explanation": "`flatMap` gives `[1, 2, 3, 4, 5, 6]`. The sum of squares is `1+4+9+16+25+36 = 91`. `partitioningBy` prints `{false=[1, 3, 5], true=[2, 4, 6]}`. `joining(\" | \", \"<\", \">\")` gives `<Java | Sql | Spring>`. Grouping by length and counting gives `{1=2, 2=2, 3=1}`. The odd numbers in 1..5 sum to `9`. `anyMatch(n > 5)` is true (8), and `allMatch(n > 0)` is true → `true true`."
+  },
+  {
+    "id": "ex3",
+    "type": "quiz",
+    "title": "Duplicate keys in toMap",
+    "prompt": "```java\nMap<String, Integer> m = emps.stream()\n        .collect(Collectors.toMap(Employee::dept, Employee::salary));\n```\nTwo employees are in the `IT` department. What happens?",
+    "options": [
+      "The later employee's salary overwrites the earlier one",
+      "The first employee's salary is kept",
+      "`IllegalStateException: Duplicate key IT`",
+      "The salaries are added together"
+    ],
+    "answer": 2,
+    "explanation": "Unlike `map.put`, `Collectors.toMap` **throws** on a duplicate key, because silently losing data is usually a bug. Supply a merge function to choose: `toMap(Employee::dept, Employee::salary, Integer::max)` keeps the highest, and `Integer::sum` adds them up. If you want *all* values per key, you're really looking for `groupingBy`."
+  },
+  {
+    "id": "ex4",
+    "type": "java",
+    "title": "Employee report with streams",
+    "prompt": "Solve each method with **one stream pipeline**:\n\n1. Names of IT employees earning **more than** 85000, sorted A–Z\n2. Average salary per department (a `TreeMap`)\n3. The name of the top earner per department (a `TreeMap`)\n4. The second highest **distinct** salary (`-1` if none)\n5. Total payroll as an `int`\n\nExpected output:\n```\n[Arun, Ravi, Zoya]\n{HR=77500.0, IT=100000.0, Sales=60000.0}\n{HR=Neha, IT=Zoya, Sales=Kiran}\n90000\n515000\n```",
+    "file": "ex4.java",
+    "solution": "ex4.solution.java",
+    "hints": [
+      "1: `filter` → `map(Employee::name)` → `sorted()` → `toList()`.",
+      "2: `Collectors.groupingBy(Employee::dept, TreeMap::new, Collectors.averagingInt(Employee::salary))`.",
+      "3: inside `groupingBy`, use `Collectors.collectingAndThen(Collectors.maxBy(Comparator.comparingInt(Employee::salary)), top -> top.get().name())`.",
+      "4: `map(salary)` → `distinct()` → `sorted(Comparator.reverseOrder())` → `skip(1)` → `findFirst()` → `orElse(-1)`. 5: `mapToInt(Employee::salary).sum()`."
+    ],
+    "explanation": "Each of these is the Java version of a SQL query: `WHERE … ORDER BY`, `GROUP BY dept` with `AVG`, \"top earner per group\", and the famous second-highest salary. `distinct()` matters in 4: Ravi and Arun both earn 90000, and without it, `skip(1)` on `[120000, 90000, 90000, …]` would still work here by luck, but would give the wrong answer if the top salary were duplicated. `collectingAndThen` is useful because `maxBy` returns an `Optional`, and inside a group it's never empty."
+  },
+  {
+    "id": "ex5",
+    "type": "java",
+    "title": "String and list classics",
+    "prompt": "Four interview favourites, with streams:\n\n1. `charFrequency`: counts per character, in order of first appearance, ignoring spaces\n2. `firstUnique`: the first character that appears exactly once, or `'_'`\n3. `duplicates`: the numbers that appear more than once, sorted\n4. `capitaliseLongWords`: words longer than 3 letters, capitalised, joined with spaces\n\nExpected output:\n```\n{h=1, e=1, l=3, o=2, w=1, r=1, d=1}\nw\n_\n[1, 4]\n[]\nQuick Brown Jumps Over Lazy\n```",
+    "file": "ex5.java",
+    "solution": "ex5.solution.java",
+    "hints": [
+      "`s.chars()` gives an `IntStream`. Filter out `' '`, then `mapToObj(c -> (char) c)` to get `Character`s.",
+      "To keep first-appearance order, group into a `LinkedHashMap`: `groupingBy(Function.identity(), LinkedHashMap::new, counting())`.",
+      "`firstUnique` can reuse `charFrequency`: stream its `entrySet()`, keep entries with value `1`, and take the first key.",
+      "For words: `Arrays.stream(sentence.split(\" \"))`, then `Character.toUpperCase(w.charAt(0)) + w.substring(1)`, then `joining(\" \")`."
+    ],
+    "explanation": "`LinkedHashMap::new` is the key detail: a plain `groupingBy` uses a `HashMap`, which has no order, so \"first unique\" would be wrong. All four are O(n) (plus the sort in `duplicates`). In an interview, after a stream solution, expect: \"now do it without streams\". The loop version uses the same map, built with `merge(c, 1L, Long::sum)`."
+  }
+]

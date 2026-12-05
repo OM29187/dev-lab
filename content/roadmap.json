@@ -21,6 +21,7 @@
       "java/05-exceptions",
       "java/09-collections-generics",
       "java/10-lambdas-functional",
+      "java/11-streams",
       "dsa/01-big-o",
       "dsa/02-arrays-two-pointers",
       "dsa/03-hashing",

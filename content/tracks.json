@@ -15,7 +15,8 @@
       "07-polymorphism-object",
       "08-enums-records-optional",
       "09-collections-generics",
-      "10-lambdas-functional"
+      "10-lambdas-functional",
+      "11-streams"
     ]
   },
   {
