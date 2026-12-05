@@ -1,0 +1,71 @@
+[
+  {
+    "id": "ex1",
+    "type": "predict",
+    "title": "What prints first?",
+    "prompt": "Predict every line, in order. This \"initialization order\" question comes up in many Java interviews.",
+    "file": "ex1.java",
+    "hints": [
+      "Static blocks run once, when the class is loaded, which happens the first time the class is used (here: the first `new Child()`). `main` has already started by then.",
+      "To load `Child`, Java loads `Parent` first, so the parent's static block runs before the child's.",
+      "For each object, the whole parent part (instance block, then constructor) runs before any of the child part.",
+      "Inside `Child`, the field initializer and the instance block run in the order they appear in the source, before the constructor body."
+    ],
+    "explanation": "`main starts` prints first: the classes aren't loaded until `new Child()`. Loading runs `Parent static`, then `Child static`, once only. Then each `new Child()` runs the parent part (`Parent instance block`, `Parent constructor`) and then the child part in source order (`Child field`, `Child instance block`), then `Child constructor`. The second object repeats only the per-object lines."
+  },
+  {
+    "id": "ex2",
+    "type": "quiz",
+    "title": "Who can see `protected`?",
+    "prompt": "Class `A` in package `com.app.model` has a `protected int score;` field. Which class can read `score`?",
+    "options": [
+      "Only subclasses of `A`",
+      "Only classes in `com.app.model`",
+      "Classes in `com.app.model` and subclasses of `A` in any package",
+      "Every class in the project"
+    ],
+    "answer": 2,
+    "explanation": "`protected` = package-private **plus** subclasses in other packages. People often forget the same-package part. The order from most to least restrictive: `private` → package-private (no keyword) → `protected` → `public`."
+  },
+  {
+    "id": "ex3",
+    "type": "predict",
+    "title": "Static fields and static methods",
+    "prompt": "Predict the three lines. The last two show a difference between overriding and **hiding**.",
+    "file": "ex3.java",
+    "hints": [
+      "`total` is static, so there's one copy shared by both counters. `mine` is per object.",
+      "`speak()` is an instance method that `Dog` overrides, so the **object's** type decides which one runs.",
+      "`describe()` is static. Static methods aren't overridden, only hidden, so the **reference's declared type** (`Animal`) decides."
+    ],
+    "explanation": "`a.mine` is 2, `b.mine` is 1, and the shared `total` is 3. `pet.speak()` uses dynamic dispatch: the object is a `Dog`, so `Dog.speak` runs. `pet.describe()` is static, so the compiler picks the method from the declared type `Animal` and prints `Animal.describe`. Calling static methods through a variable compiles, but is misleading. Always write `Animal.describe()`."
+  },
+  {
+    "id": "ex4",
+    "type": "java",
+    "title": "Make it truly immutable",
+    "prompt": "`Employee` looks harmless, but `main` changes it in two ways, and the setter is a third. Make the class **immutable**, so the output becomes:\n\n```\nafter outside change: [Java, SQL]\ngetter list is read-only\nAsha [Java, SQL]\n```\n\nYou only need to change the `Employee` class.",
+    "file": "ex4.java",
+    "solution": "ex4.solution.java",
+    "hints": [
+      "Make the class `final`, the fields `private final`, and remove the setter.",
+      "The caller still holds the list it passed in. Store a copy of it, not the same object.",
+      "`List.copyOf(skills)` makes a copy that's also unmodifiable, so the getter can return it safely."
+    ],
+    "explanation": "The checklist: `final` class, `private final` fields, no setters, a defensive copy in the constructor, and no way to change internal state through a getter. `List.copyOf` handles both copies in one go: the stored list is independent of the caller's list, and calling `add` on it throws `UnsupportedOperationException`. With an `ArrayList` field you would also need to return `new ArrayList<>(skills)` or `Collections.unmodifiableList(skills)` from the getter."
+  },
+  {
+    "id": "ex5",
+    "type": "java",
+    "title": "Ticket ids with a static counter",
+    "prompt": "Finish `Ticket` so that each ticket gets an id `TKT-1`, `TKT-2`, … in creation order, the id can't change after creation, and `Ticket.count()` returns how many tickets exist. Expected output:\n\n```\nTKT-1: Login bug\nTKT-2: Slow report\nTKT-3: Typo on home page\ncreated: 3\n```",
+    "file": "ex5.java",
+    "solution": "ex5.solution.java",
+    "hints": [
+      "You need one counter for **all** tickets. Which keyword makes a field shared by the class?",
+      "Add a `private final String id;` field and set it in the constructor, after incrementing the counter.",
+      "`count()` is static, so it can only use static fields."
+    ],
+    "explanation": "The `static` counter is shared, while each `final id` belongs to one ticket and is fixed in the constructor. Interview follow-up: this counter isn't thread-safe. Two threads could both read the same value of `created` and get the same id. The fix is a `static final AtomicInteger` and `incrementAndGet()`, which the concurrency lessons cover."
+  }
+]
