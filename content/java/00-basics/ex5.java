@@ -1,0 +1,37 @@
+import java.util.Arrays;
+
+public class Main {
+    // Largest value in the array. Assume at least one element.
+    static int max(int[] arr) {
+        // TODO
+        return 0;
+    }
+
+    // Reverse the SAME array (no new array). [1,2,3] -> [3,2,1]
+    static void reverseInPlace(int[] arr) {
+        // TODO
+    }
+
+    // Second largest DISTINCT value, or -1 if there isn't one.
+    // [5, 1, 5, 3] -> 3,  [4, 4] -> -1.  Do it in ONE pass, without sorting.
+    static int secondLargest(int[] arr) {
+        // TODO
+        return 0;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(max(new int[]{3, 9, -2, 7}));
+        System.out.println(max(new int[]{-5, -1, -9}));
+
+        int[] a = {1, 2, 3, 4, 5};
+        reverseInPlace(a);
+        System.out.println(Arrays.toString(a));
+        int[] b = {1, 2};
+        reverseInPlace(b);
+        System.out.println(Arrays.toString(b));
+
+        System.out.println(secondLargest(new int[]{5, 1, 5, 3}));
+        System.out.println(secondLargest(new int[]{4, 4}));
+        System.out.println(secondLargest(new int[]{-3, -7, -1}));
+    }
+}

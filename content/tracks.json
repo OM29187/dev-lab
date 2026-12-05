@@ -4,41 +4,62 @@
     "title": "Java Core",
     "icon": "☕",
     "description": "Memory, Strings, OOP, Collections and exceptions: the questions every Java interview starts with.",
-    "lessons": ["01-variables-memory", "02-strings", "03-oop", "04-collections", "05-exceptions"]
+    "lessons": [
+      "00-basics",
+      "01-variables-memory",
+      "02-strings",
+      "03-oop",
+      "04-collections",
+      "05-exceptions"
+    ]
   },
   {
     "id": "dsa",
     "title": "DSA",
     "icon": "🧩",
     "description": "Big-O and the patterns behind most coding rounds: two pointers, hashing and more.",
-    "lessons": ["01-big-o", "02-arrays-two-pointers", "03-hashing"]
+    "lessons": [
+      "01-big-o",
+      "02-arrays-two-pointers",
+      "03-hashing"
+    ]
   },
   {
     "id": "sql",
     "title": "SQL & Oracle",
     "icon": "🗄️",
     "description": "Write queries against a real HR database: filtering, grouping, joins.",
-    "lessons": ["01-select-basics", "02-group-by", "03-joins"]
+    "lessons": [
+      "01-select-basics",
+      "02-group-by",
+      "03-joins"
+    ]
   },
   {
     "id": "web",
     "title": "Web & HTTP",
     "icon": "🌐",
     "description": "What actually happens between Angular and Spring Boot: HTTP, REST and status codes.",
-    "lessons": ["01-http-rest"]
+    "lessons": [
+      "01-http-rest"
+    ]
   },
   {
     "id": "spring",
     "title": "Spring Boot",
     "icon": "🌱",
     "description": "Understand what Spring does for you: IoC, dependency injection and the request flow.",
-    "lessons": ["01-ioc-di"]
+    "lessons": [
+      "01-ioc-di"
+    ]
   },
   {
     "id": "angular",
     "title": "Angular",
     "icon": "🅰️",
     "description": "Components, data binding and services, explained from the ground up.",
-    "lessons": ["01-components-binding"]
+    "lessons": [
+      "01-components-binding"
+    ]
   }
 ]

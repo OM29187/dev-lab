@@ -1,0 +1,73 @@
+[
+  {
+    "id": "ex1",
+    "type": "predict",
+    "title": "Casting and arithmetic traps",
+    "prompt": "Predict all **8** lines before you run anything. Each line is a classic interview trap.",
+    "file": "ex1.java",
+    "hints": [
+      "`int / int` gives an `int`: the decimals are dropped. If one side is a `double`, the result is a `double`.",
+      "Casting a `double` to `int` cuts the decimals off; it doesn't round. A `char` is a number (`'a'` is 97).",
+      "`\"\" + 'a'` is already a String, so the next `+ 1` joins text instead of adding.",
+      "The sign of `%` follows the left operand. An `int` past its max wraps to the minimum. A `byte` holds -128..127, so 130 wraps around by 256."
+    ],
+    "explanation": "`7 / 2` is `3` (integer division) and `7 / 2.0` is `3.5`. `(int) 9.99` truncates to `9`. `'a' + 1` is `98` because `char + int` is an `int`, but `\"\" + 'a' + 1` is `a1` because the left side is already a String. `-7 % 3` is `-1` (sign of the left operand). `Integer.MAX_VALUE + 1` silently overflows to `-2147483648`. `(byte) 130` is `130 - 256 = -126`."
+  },
+  {
+    "id": "ex2",
+    "type": "quiz",
+    "title": "Does it compile?",
+    "prompt": "```java\nbyte b = 10;\nb = b + 5;   // line A\nb += 5;      // line B\n```\nWhich lines compile?",
+    "options": [
+      "Both A and B",
+      "Only A",
+      "Only B",
+      "Neither"
+    ],
+    "answer": 2,
+    "explanation": "In `b + 5`, the `byte` is promoted to `int`, so the result is an `int`, and assigning an `int` to a `byte` needs an explicit cast. Line A fails. Compound operators like `+=` include a hidden cast: `b += 5` means `b = (byte) (b + 5)`, so line B compiles."
+  },
+  {
+    "id": "ex3",
+    "type": "predict",
+    "title": "Increments, switch and loops",
+    "prompt": "Predict every line. Watch out for switch **fall-through** and what the enhanced for loop can change.",
+    "file": "ex3.java",
+    "hints": [
+      "`i++` returns the old value, then increments. `++i` increments first, then returns the new value.",
+      "Without `break`, a classic switch keeps running the next cases until it meets a `break`.",
+      "In `for (int n : nums)`, `n` is a copy of each element.",
+      "In the last loop, write down which `x` values reach `count++`: odd numbers only, and the loop stops when `x > 7`."
+    ],
+    "explanation": "`a = i++` stores 5 and makes `i` 6. `b = ++i` makes `i` 7 and stores 7, so the line is `5 7 7`. With `day = 2` the switch starts at case 2 and falls through to case 3, printing `Tue` and `Wed`, then `break` stops it. The enhanced for only changes the copy `n`, so `nums[0]` is still `1`. In the last loop, even values hit `continue`, and `x = 9` hits `break`; `count` is incremented for 1, 3, 5, 7, so it prints `4`."
+  },
+  {
+    "id": "ex4",
+    "type": "java",
+    "title": "Digits with loops",
+    "prompt": "Implement three methods using only loops and arithmetic (no Strings):\n\n- `sumOfDigits(1234)` returns `10`\n- `reverseNumber(1234)` returns `4321`, and `reverseNumber(120)` returns `21`\n- `isPalindrome(121)` returns `true`; negative numbers return `false`\n\nThis \"peel off digits with `% 10` and `/ 10`\" pattern comes up in many interview warm-ups.",
+    "file": "ex4.java",
+    "solution": "ex4.solution.java",
+    "hints": [
+      "Loop `while (n > 0)`. `n % 10` gives the last digit; `n /= 10` removes it.",
+      "To build the reversed number: `reversed = reversed * 10 + n % 10;`.",
+      "A palindrome number equals its own reverse. Check `n < 0` first."
+    ],
+    "explanation": "Each loop runs once per digit, so these are O(d) where d is the number of digits (O(log n)). In an interview, mention that `reverseNumber` can overflow for big inputs like `1999999999`: the reverse doesn't fit in an `int`. Use a `long` for `reversed`, or check before multiplying."
+  },
+  {
+    "id": "ex5",
+    "type": "java",
+    "title": "Array warm-ups",
+    "prompt": "Implement:\n\n- `max(int[] arr)`: the largest value (watch out: all values may be negative)\n- `reverseInPlace(int[] arr)`: reverse the same array, no new array\n- `secondLargest(int[] arr)`: the second largest **distinct** value, or `-1` if there isn't one. Do it in **one pass**, without sorting.\n\n`secondLargest` is a very common first question in coding rounds.",
+    "file": "ex5.java",
+    "solution": "ex5.solution.java",
+    "hints": [
+      "For `max`, start with `arr[0]`, not `0`. Otherwise an all-negative array returns 0.",
+      "For `reverseInPlace`, use two indexes, `left = 0` and `right = arr.length - 1`, swap, and move them towards each other while `left < right`.",
+      "For `secondLargest`, keep two variables, `first` and `second`. When you see a bigger number, the old `first` becomes `second`. Skip numbers equal to `first`.",
+      "To know whether `second` was ever set, start it at a value no element can have, like `Long.MIN_VALUE` stored in a `long`."
+    ],
+    "explanation": "All three are O(n) time and O(1) extra space. Sorting would make `secondLargest` O(n log n), and interviewers usually ask for the one-pass version. Starting `max` at `arr[0]` (or `Integer.MIN_VALUE`) handles negative numbers. The swap with two pointers in `reverseInPlace` is the same two-pointer idea you'll use in the DSA track."
+  }
+]
