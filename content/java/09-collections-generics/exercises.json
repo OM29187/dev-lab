@@ -1,0 +1,72 @@
+[
+  {
+    "id": "ex1",
+    "type": "predict",
+    "title": "Stacks, queues, heaps and sets",
+    "prompt": "Predict all six lines.",
+    "file": "ex1.java",
+    "hints": [
+      "`push`/`pop`/`peek` treat the deque as a stack (last in, first out). `offer`/`poll`/`peek` treat it as a queue (first in, first out).",
+      "The `PriorityQueue` uses `reverseOrder()`, so `poll()` returns the **largest** remaining value.",
+      "A `TreeSet` sorts and removes duplicates. `ceiling(35)` is the smallest value ≥ 35; `floor(35)` is the largest value ≤ 35.",
+      "`LinkedHashSet` keeps the order of the *first* insertion. `Arrays.asList` lets you `set` but not `add`."
+    ],
+    "explanation": "The stack pops `c` and then peeks at `b` → `cb`. The queue polls `a` and peeks at `b` → `ab`. The max-heap gives `9 7`. The `TreeSet` is `[10, 30, 40, 50]` (sorted, duplicate 10 removed), with ceiling `40` and floor `30`. `LinkedHashSet` keeps first-insertion order: `[x, b, a]`. `Arrays.asList` is a fixed-size view over an array: `set` works (100), `add` throws, so the last line is `cannot add: [100, 2, 3]`."
+  },
+  {
+    "id": "ex2",
+    "type": "quiz",
+    "title": "PECS",
+    "prompt": "You want one method that **adds** `Integer` values into a list, and it must accept a `List<Integer>`, a `List<Number>` and a `List<Object>`. Which parameter type works?",
+    "options": [
+      "`List<Integer>`",
+      "`List<Number>`",
+      "`List<? extends Number>`",
+      "`List<? super Integer>`"
+    ],
+    "answer": 3,
+    "explanation": "The list **consumes** integers, so use `super` (Producer `extends`, Consumer `super`). `List<? super Integer>` accepts a list of `Integer` or any supertype, and you can safely add `Integer`s to all of them. `List<? extends Number>` is for **reading**: you can't add to it, because it might really be a `List<Double>`. `List<Number>` rejects `List<Integer>`, because generics aren't covariant."
+  },
+  {
+    "id": "ex3",
+    "type": "java",
+    "title": "Multi-level sort with Comparator",
+    "prompt": "Implement `sortForReport`: sort the list **in place** by department (A–Z), then salary (**highest first**), then name (A–Z).\n\nExpected output:\n```\nHR 85000 Neha\nHR 70000 Asha\nIT 120000 Zoya\nIT 90000 Arun\nIT 90000 Ravi\n```",
+    "file": "ex3.java",
+    "solution": "ex3.solution.java",
+    "hints": [
+      "`list.sort(...)` sorts in place and takes a `Comparator`.",
+      "Start with `Comparator.comparing(Employee::dept)`, then chain `.thenComparing(...)`.",
+      "For descending salary: `.thenComparing(Employee::salary, Comparator.reverseOrder())`. Calling `.reversed()` at the end would reverse the **whole** chain, including the department order."
+    ],
+    "explanation": "`Comparator.comparing` + `thenComparing` reads like the requirement, and it can't overflow like `a.salary - b.salary`. Java's `List.sort` is **stable** (TimSort): equal elements keep their order. Interview tip: if asked to sort objects \"by X then Y\", reach for this chain. It's also how you'd express a SQL `ORDER BY dept, salary DESC, name` in Java."
+  },
+  {
+    "id": "ex4",
+    "type": "java",
+    "title": "Write a generic class and method",
+    "prompt": "1. Make `Pair` generic: `Pair<A, B>`, with `first()` returning `A` and `second()` returning `B`. Add `swap()`, which returns a **new** `Pair<B, A>`.\n2. Make `maxOf` generic so it works on any list of `Comparable` elements.\n3. In `main`, replace the first two lines with the commented code.\n\nExpected output:\n```\n(age, 30) age 31 (30, age)\n17\nzucchini\n```",
+    "file": "ex4.java",
+    "solution": "ex4.solution.java",
+    "hints": [
+      "Class declaration: `static class Pair<A, B>`. Then use `A` and `B` as the field, constructor and method types.",
+      "`swap()` returns `Pair<B, A>`: `return new Pair<>(second, first);`.",
+      "Method declaration: `static <T extends Comparable<T>> T maxOf(List<T> items)`. Then compare with `item.compareTo(best) > 0`."
+    ],
+    "explanation": "With generics, the compiler knows that `p.second()` is an `Integer`, so `p.second() + 1` works without a cast, and a mistake becomes a compile error instead of a runtime `ClassCastException`. `<T extends Comparable<T>>` is a **bounded type**: it lets you call `compareTo` on `T`. The JDK's `Collections.max` uses the even more flexible `<T extends Comparable<? super T>>`."
+  },
+  {
+    "id": "ex5",
+    "type": "java",
+    "title": "Recently viewed, and safe removal",
+    "prompt": "1. Fix `RecentlyViewed`: most recent first, no duplicates (viewing again moves the item to the front), and at most `capacity` items (drop the oldest).\n2. Fix the loop at the end of `main`: it throws `ConcurrentModificationException`.\n\nExpected output:\n```\n[charger, case, phone]\n[case, charger, phone]\n[earbuds, case, charger]\n[laptop, monitor, mouse]\n```",
+    "file": "ex5.java",
+    "solution": "ex5.solution.java",
+    "hints": [
+      "A `Deque` gives you `addFirst` and `removeLast`. Remove the product first, if it's already there (`remove(Object)`).",
+      "`recent()` should return a **copy** (`new ArrayList<>(items)`), so callers can't change your internal list.",
+      "For the catalog: `catalog.removeIf(p -> p.length() < 5);`, or use an `Iterator` and `it.remove()`."
+    ],
+    "explanation": "`ArrayDeque` gives O(1) access to both ends. `remove(product)` is O(n), which is fine for a capacity of 3–20. For large capacities, the classic answer is a `LinkedHashMap` with `accessOrder = true` and `removeEldestEntry`, which is the standard **LRU cache** interview question. Removing from a list inside a for-each loop changes the list behind the iterator's back, so the iterator throws. `removeIf` uses the iterator correctly for you."
+  }
+]

@@ -13,7 +13,8 @@
       "05-exceptions",
       "06-classes-in-depth",
       "07-polymorphism-object",
-      "08-enums-records-optional"
+      "08-enums-records-optional",
+      "09-collections-generics"
     ]
   },
   {
