@@ -16,7 +16,8 @@
       "08-enums-records-optional",
       "09-collections-generics",
       "10-lambdas-functional",
-      "11-streams"
+      "11-streams",
+      "12-concurrency-basics"
     ]
   },
   {

@@ -33,7 +33,8 @@
     "weeks": "8–11",
     "focus": "Concurrency and JVM internals. Trees, graphs, binary search, basic DP. HTTP and REST. Build one project.",
     "lessons": [
-      "web/01-http-rest"
+      "web/01-http-rest",
+      "java/12-concurrency-basics"
     ]
   },
   {

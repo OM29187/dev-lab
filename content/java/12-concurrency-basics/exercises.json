@@ -1,0 +1,73 @@
+[
+  {
+    "id": "ex1",
+    "type": "predict",
+    "title": "start() vs run()",
+    "prompt": "Predict all six lines. Pay attention to **which thread** prints `running in …`.",
+    "file": "ex1.java",
+    "hints": [
+      "A thread that hasn't been started is in the `NEW` state.",
+      "`t.run()` is a normal method call. Which thread is executing `main`?",
+      "`t.start()` creates the real thread named `worker`. After `join()`, the thread has finished.",
+      "A thread can only be started once."
+    ],
+    "explanation": "The thread starts as `NEW`. `t.run()` runs the task **on the main thread**, so it prints `running in main`, and the state is still `NEW`, because no thread was started. `t.start()` creates a new thread, which prints `running in worker`; `join()` waits for it, so the state is `TERMINATED`. Starting it again throws `IllegalThreadStateException`."
+  },
+  {
+    "id": "ex2",
+    "type": "quiz",
+    "title": "Why count++ is unsafe",
+    "prompt": "Two threads each run `count++` 1,000 times on a shared `int count = 0;` with no synchronization. Why can the final value be less than 2,000?",
+    "options": [
+      "`int` can't be shared between threads",
+      "`count++` is a read, an add and a write, and two threads can interleave between those steps",
+      "Java runs only one thread at a time, so some increments are skipped",
+      "The JVM garbage-collects some of the increments"
+    ],
+    "answer": 1,
+    "explanation": "`count++` isn't **atomic**. Thread A reads 41, thread B reads 41, both add 1, both write 42: one increment is lost. Making the method `synchronized` turns the three steps into one indivisible critical section, and an `AtomicInteger` does the same with a CPU-level compare-and-swap, without locking."
+  },
+  {
+    "id": "ex3",
+    "type": "java",
+    "title": "Make the counter thread-safe",
+    "prompt": "Implement `increment()` and `get()` so that four threads doing 100,000 increments each always end with:\n\n```\ntotal = 400000\n```\n\nUse `synchronized`. Try it **without** `synchronized` first (just `count++`) and run it a few times, to see the race condition yourself.",
+    "file": "ex3.java",
+    "solution": "ex3.solution.java",
+    "hints": [
+      "`increment()` only needs `count++`, but the method must hold a lock while doing it.",
+      "Add the `synchronized` keyword to the method. It locks on `this`, the one `Counter` shared by all four threads.",
+      "Make `get()` `synchronized` too: the lock also guarantees that the reading thread sees the latest value."
+    ],
+    "explanation": "Without the lock, you'll see totals far below 400,000 (on a test machine: 102,999, then 135,398, then 117,644), and a different number each run. That's the signature of a race condition. `synchronized` makes each increment exclusive. Synchronizing `get()` matters for **visibility**: without it, another thread isn't guaranteed to see the newest value. (Here `join()` also creates that guarantee, but don't rely on it in general.)"
+  },
+  {
+    "id": "ex4",
+    "type": "java",
+    "title": "Split work across a thread pool",
+    "prompt": "Implement `parallelSum(n, parts)`: split `1..n` into `parts` ranges, submit one `Callable<Long>` per range to a fixed thread pool, add up the `Future` results, and shut the pool down.\n\nExpected output:\n```\n55\n500000500000\n28\nexpected for 1_000_000: 500000500000\n```",
+    "file": "ex4.java",
+    "solution": "ex4.solution.java",
+    "hints": [
+      "`ExecutorService pool = Executors.newFixedThreadPool(parts);` and put `pool.shutdown()` in a `finally` block.",
+      "Range size: `n / parts`. Range p goes from `p * size + 1` to `from + size - 1`, except the last one, which ends at `n`.",
+      "Inside the loop, `from` and `to` must be effectively final for the lambda. Declare them fresh in each iteration.",
+      "`pool.submit(() -> { long sum = 0; ...; return sum; })` returns a `Future<Long>`. Afterwards, add up `f.get()`."
+    ],
+    "explanation": "This is the fork/join idea by hand: split, run in parallel, combine. Use `long`: the sum up to 1,000,000 doesn't fit in an `int`. `f.get()` blocks until that task is done, and wraps any exception from the task in an `ExecutionException`. In real code, `IntStream.rangeClosed(1, n).parallel().asLongStream().sum()` does the same thing, but knowing how executors and futures work is what interviews test."
+  },
+  {
+    "id": "ex5",
+    "type": "quiz",
+    "title": "Fix the deadlock",
+    "prompt": "`transfer(from, to, amount)` does `synchronized (from) { synchronized (to) { ... } }`. Thread 1 calls `transfer(a, b, 100)` while thread 2 calls `transfer(b, a, 50)`, and both hang forever. What's the standard fix?",
+    "options": [
+      "Add `Thread.sleep(100)` between the two `synchronized` blocks",
+      "Make the `amount` parameter `volatile`",
+      "Always lock the two accounts in a fixed global order, e.g. lower account id first",
+      "Call `notifyAll()` after the transfer"
+    ],
+    "answer": 2,
+    "explanation": "Thread 1 holds `a` and waits for `b`; thread 2 holds `b` and waits for `a`. That's a circular wait. If every thread locks the account with the smaller id first, both threads try to lock the same account first, so a cycle can't form. `sleep` only changes the timing (the bug becomes rarer, not gone), `volatile` doesn't lock anything, and `notifyAll` is for `wait`/`notify` coordination."
+  }
+]
