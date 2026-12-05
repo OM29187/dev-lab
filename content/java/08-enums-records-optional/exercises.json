@@ -1,0 +1,72 @@
+[
+  {
+    "id": "ex1",
+    "type": "predict",
+    "title": "Enum basics",
+    "prompt": "Predict all six lines.",
+    "file": "ex1.java",
+    "hints": [
+      "Printing an enum prints its `name()`. `ordinal()` counts from 0.",
+      "Each constant exists exactly once, so `==` works. `compareTo` compares positions.",
+      "`values()` returns the constants in declaration order.",
+      "`valueOf` is case-sensitive."
+    ],
+    "explanation": "`MEDIUM M 1`: the name, the custom field, then the 0-based position. `==` is `true` because enum constants are singletons. `SMALL` comes before `LARGE`, so `compareTo` is negative → `true`. The loop joins the codes into `SML`. The arrow switch maps `MEDIUM` to `regular`; it needs no `default` because it covers every constant. `valueOf(\"medium\")` throws `IllegalArgumentException`, because names must match exactly."
+  },
+  {
+    "id": "ex2",
+    "type": "predict",
+    "title": "Records and the orElse trap",
+    "prompt": "Predict every line. One of them is printed by a method you might not expect to run.",
+    "file": "ex2.java",
+    "hints": [
+      "A record's `toString` looks like `Point[x=1, y=2]`. Records generate `equals` from the fields, but `==` still compares references.",
+      "Java evaluates the argument of `orElse(...)` **before** calling `orElse`, even if the Optional has a value.",
+      "`orElseGet` takes a lambda and runs it only when the Optional is empty.",
+      "`map` on an empty Optional returns empty. `filter` empties the Optional when the test fails."
+    ],
+    "explanation": "The record prints `Point[x=1, y=2]`; `p1 == p2` is `false` (two objects), `equals` is `true` (generated from the fields), and `1 + 2` is `3`. `name.orElse(loadDefault())` prints `loading default...` and then `asha`: the default was computed and thrown away. `orElseGet` never calls the lambda here, so only `asha` prints. The empty Optional stays empty through `map`, so the result is `nobody`. `ASHA` doesn't start with `B`, so `filter` empties the Optional → `false`."
+  },
+  {
+    "id": "ex3",
+    "type": "quiz",
+    "title": "Enums in the database",
+    "prompt": "An entity has `@Enumerated private OrderStatus status;` (no `EnumType` given). The enum is `NEW, PAID, SHIPPED`. Rows exist in production. A developer adds `CONFIRMED` between `NEW` and `PAID`. What happens to existing `PAID` orders?",
+    "options": [
+      "Nothing: JPA stores the constant's name",
+      "They now read back as `CONFIRMED`",
+      "The app fails to start until a migration is run",
+      "They now read back as `SHIPPED`"
+    ],
+    "answer": 1,
+    "explanation": "The default is `EnumType.ORDINAL`, which stores the position. `PAID` was stored as `1`, and position 1 is now `CONFIRMED`, so every paid order silently becomes \"confirmed\" (and old `SHIPPED` rows, stored as `2`, become `PAID`). Nothing fails, which is why it's dangerous. Always use `@Enumerated(EnumType.STRING)`."
+  },
+  {
+    "id": "ex4",
+    "type": "java",
+    "title": "An enum with behaviour",
+    "prompt": "Give `OrderStatus` real behaviour:\n\n- a **label** field: `\"New\"`, `\"Paid\"`, …, set through the enum's constructor\n- `next()`: `NEW → PAID → SHIPPED → DELIVERED`; `DELIVERED` and `CANCELLED` throw `IllegalStateException(\"no next step after Delivered\")` (using the label)\n- `canCancel()`: `true` only for `NEW` and `PAID`\n\nExpected first line: `New -> Paid -> Shipped -> Delivered`, and last line: `error: no next step after Cancelled`.",
+    "file": "ex4.java",
+    "solution": "ex4.solution.java",
+    "hints": [
+      "Write the constants as `NEW(\"New\"), PAID(\"Paid\"), ...;` and add a `private final String label;` field and a constructor.",
+      "Inside the enum, `switch (this)` works. An arrow-switch case can `throw` instead of returning a value.",
+      "`canCancel()`: `return this == NEW || this == PAID;`"
+    ],
+    "explanation": "Putting the rules in the enum keeps them in one place: services call `order.getStatus().next()` instead of repeating `if` chains. A switch over all constants also helps when someone adds a new status: a switch *expression* without a `default` no longer compiles until the new case is handled. This kind of state machine (order, payment, ticket workflows) is a common design question."
+  },
+  {
+    "id": "ex5",
+    "type": "java",
+    "title": "Records and an Optional chain",
+    "prompt": "Two tasks:\n\n1. Add a **compact constructor** to `User` that rejects a null or blank name with `IllegalArgumentException(\"name is required\")`.\n2. Implement `emailDomain(id)`: the text after `@` in the user's email, or `\"unknown\"` when the user doesn't exist **or** has no email. Use `map`/`orElse` only: no `isPresent()`, `get()` or null checks.\n\nExpected output:\n```\nshop.com\nunknown\ngmail.com\nunknown\nrejected: name is required\n```",
+    "file": "ex5.java",
+    "solution": "ex5.solution.java",
+    "hints": [
+      "A compact constructor has no parameter list: `User { if (...) throw ...; }`. `isBlank()` is true for `\"  \"`.",
+      "Start with `findById(id)`, then `.map(User::email)`. If `email()` returns `null`, `map` gives an empty Optional.",
+      "A second `.map(...)` can cut the domain out with `substring(email.indexOf('@') + 1)`. Finish with `.orElse(\"unknown\")`."
+    ],
+    "explanation": "`map` turns a `null` result into an empty Optional, so one chain handles \"no user\" and \"no email\" without any `if`. The compact constructor runs on every `new User(...)`, so an invalid record can never exist. That's the idea of validating at construction time; in Spring you'd usually pair it with Bean Validation (`@NotBlank`) on request DTOs."
+  }
+]

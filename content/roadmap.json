@@ -9,6 +9,7 @@
       "java/03-oop",
       "java/06-classes-in-depth",
       "java/07-polymorphism-object",
+      "java/08-enums-records-optional",
       "sql/01-select-basics"
     ]
   },
