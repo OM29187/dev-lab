@@ -1,0 +1,73 @@
+[
+  {
+    "id": "ex1",
+    "type": "predict",
+    "title": "Which overload wins?",
+    "prompt": "Predict all six lines. Remember the three phases: exact match or widening first, then boxing, then varargs.",
+    "file": "ex1.java",
+    "hints": [
+      "There is no `show(int)`. For an `int`, is widening to `long` (phase 1) or boxing to `Integer` (phase 2) tried first?",
+      "`boxed` is already an `Integer`, so it has an exact match.",
+      "A `byte` can widen to `long` in phase 1. `\"hi\"` is a `String`, and the only overload that accepts a `String` is `Object`.",
+      "`show()` with no arguments can only match varargs. For `pick(null)`, both overloads match, so the **most specific** type wins: `String` is a subclass of `Object`."
+    ],
+    "explanation": "`show(i)` prints `long`, because widening (phase 1) is preferred over boxing (phase 2). That rule keeps old pre-Java-5 code working the same way. `show(boxed)` is an exact `Integer` match. `show(b)` widens `byte` to `long`. `show(\"hi\")` only fits `Object`. `show()` needs varargs, the last resort. `pick(null)` picks `String`, the most specific type. If there were also a `pick(Integer)`, the call would be ambiguous and wouldn't compile."
+  },
+  {
+    "id": "ex2",
+    "type": "predict",
+    "title": "Compile time or runtime?",
+    "prompt": "Predict every line, including the one printed while the object is being **constructed**.",
+    "file": "ex2.java",
+    "hints": [
+      "`new Dog()` runs the `Animal` constructor first, and it calls `sound()`. Which override runs? Have `Dog`'s fields been initialized yet?",
+      "`a.sound()` is chosen at runtime by the object. `greet(a)` is an overload, chosen at compile time by the declared type of `a`.",
+      "Fields are not polymorphic: `a.name` uses the declared type. After the cast `(Dog) a`, the declared type is `Dog`.",
+      "Inside the `instanceof` block, `d` is declared as a `Dog`."
+    ],
+    "explanation": "During construction, `Animal()` calls `sound()`, which dispatches to `Dog.sound`, but `Dog`'s `noise` field hasn't been assigned yet, so it prints `Dog says null`. That's the constructor trap. After construction, `a.sound()` prints `Dog says Woof`. `greet(a)` picks `greet(Animal)`, because overloads are chosen from the declared type. `a.name` is `animal` and `((Dog) a).name` is `dog`, because the declared type decides which field you read. In the `instanceof` block, `d` is a `Dog`, so `greet(Dog)` runs."
+  },
+  {
+    "id": "ex3",
+    "type": "quiz",
+    "title": "Is this a valid override?",
+    "prompt": "The parent has:\n```java\nprotected Number calculate() throws IOException { ... }\n```\nWhich child method is a **valid override**?",
+    "options": [
+      "`private Number calculate() throws IOException`",
+      "`public Integer calculate()`",
+      "`protected Number calculate() throws Exception`",
+      "`protected String calculate() throws IOException`"
+    ],
+    "answer": 1,
+    "explanation": "`public Integer calculate()` is valid: access goes from `protected` to `public` (wider is allowed), `Integer` is a subtype of `Number` (a covariant return), and throwing fewer checked exceptions is allowed. `private` narrows access, `throws Exception` is broader than `IOException`, and `String` isn't a subtype of `Number`."
+  },
+  {
+    "id": "ex4",
+    "type": "java",
+    "title": "equals, hashCode and toString",
+    "prompt": "Override the three `Object` methods in `Money`:\n\n- `toString()` returns `\"INR 120.50\"` for `new Money(12050, \"INR\")`\n- `equals` is true when **paise and currency** are both equal, and it follows the contract (no exception for `null` or other types)\n- `hashCode` is consistent with `equals`\n\nThe `HashSet` should end up with 2 items, and the `HashMap` lookup with `b` should find `Asha`.",
+    "file": "ex4.java",
+    "solution": "ex4.solution.java",
+    "hints": [
+      "Start `equals` with `if (this == o) return true;`, then `if (!(o instanceof Money other)) return false;`. This also handles `null`.",
+      "Compare `paise` with `==` (it's a primitive) and `currency` with `.equals`.",
+      "`Objects.hash(paise, currency)` builds a hash from the same fields (add `import java.util.Objects;`).",
+      "For `toString`: rupees are `paise / 100`, and `String.format(\"%02d\", paise % 100)` gives the two-digit paise."
+    ],
+    "explanation": "`HashSet` and `HashMap` find the bucket with `hashCode()`, then compare with `equals()`. Without both overrides, `a` and `b` are different keys, so the set has 3 items and the lookup returns `null`. `instanceof` returns false for `null`, which satisfies \"`equals(null)` is false\". Using `long paise` instead of `double` avoids floating-point rounding errors with money."
+  },
+  {
+    "id": "ex5",
+    "type": "java",
+    "title": "Pattern matching",
+    "prompt": "Implement `describe(Object o)` using pattern matching, either `instanceof` with a binding variable (Java 16+) or a `switch` with type patterns (Java 21). See the comment in the code for the exact strings.\n\nExpected output:\n```\nint 42\nnegative int -3\ntext of length 5\nlist with 3 items\nnothing\nunknown: Double\n```",
+    "file": "ex5.java",
+    "solution": "ex5.solution.java",
+    "hints": [
+      "Handle `null` first. `if (o == null)` works, and a Java 21 switch also allows `case null ->`.",
+      "`if (o instanceof Integer n)` gives you `n` already cast. In a switch, `case Integer n when n < 0 ->` adds a condition (a guard).",
+      "For the last case: `o.getClass().getSimpleName()`."
+    ],
+    "explanation": "Pattern matching removes the old \"check, then cast\" boilerplate (`if (o instanceof Integer) { Integer n = (Integer) o; ... }`). In a switch, more specific cases must come before general ones (`Integer n when n < 0` before `Integer n`), otherwise the compiler reports that a case can never be reached. Note that this is fine for handling outside data like JSON, but for your own class hierarchy an overridden method is usually the better design."
+  }
+]
