@@ -20,7 +20,8 @@
       "12-concurrency-basics",
       "13-concurrency-advanced",
       "14-jvm-memory-gc",
-      "15-date-io-regex"
+      "15-date-io-regex",
+      "16-annotations-reflection"
     ]
   },
   {

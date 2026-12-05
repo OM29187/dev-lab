@@ -1,0 +1,71 @@
+[
+  {
+    "id": "ex1",
+    "type": "quiz",
+    "title": "The annotation that vanished",
+    "prompt": "You write:\n```java\n@Target(ElementType.METHOD)\n@interface Secured { String role(); }\n```\nand your interceptor checks `method.isAnnotationPresent(Secured.class)`. It always returns `false`, even on annotated methods. Why?",
+    "options": [
+      "`@Target` must include `ElementType.TYPE`",
+      "There's no `@Retention`, so the default `CLASS` retention applies, and the annotation isn't available at runtime",
+      "Annotations with elements can't be read by reflection",
+      "`isAnnotationPresent` only works on classes, not methods"
+    ],
+    "answer": 1,
+    "explanation": "The default retention is `CLASS`: the annotation is written into the `.class` file, but the JVM doesn't expose it through reflection. Add `@Retention(RetentionPolicy.RUNTIME)`. Every annotation that frameworks read at runtime (`@Component`, `@Transactional`, `@Test`, `@NotBlank`) is declared with `RUNTIME` retention."
+  },
+  {
+    "id": "ex2",
+    "type": "predict",
+    "title": "Reading annotations with reflection",
+    "prompt": "Predict all four lines. The methods are sorted by name before printing.",
+    "file": "ex2.java",
+    "hints": [
+      "The order is alphabetical: `cleanup`, `create`, `delete`, `find`.",
+      "`@Audit(\"CREATE\")` sets the `value` element. `logArgs` keeps its default unless it's set explicitly.",
+      "Look at the retention of `@Internal`."
+    ],
+    "explanation": "`create` uses the shorthand for `value`, with `logArgs` defaulting to `false`; `delete` sets both. `cleanup` **is** annotated with `@Internal`, but that annotation has `CLASS` retention, so reflection can't see it at runtime: `internal visible=false`. `find` has no annotations at all. This is the same check frameworks do at startup, for example when JUnit looks for `@Test` methods."
+  },
+  {
+    "id": "ex3",
+    "type": "java",
+    "title": "Build a mini validator",
+    "prompt": "Implement `validate(obj)` with reflection, like a tiny Bean Validation:\n\n- `@NotBlank` on a field → `\"<field> must not be blank\"` when it's `null` or blank\n- `@Min(n)` on an `int` field → `\"<field> must be at least <n>\"` when it's smaller\n- return the errors **sorted**\n\nExpected output:\n```\n[]\n[age must be at least 18, email must not be blank, name must not be blank]\n[name must not be blank]\n```",
+    "file": "ex3.java",
+    "solution": "ex3.solution.java",
+    "hints": [
+      "Loop over `obj.getClass().getDeclaredFields()`. Call `field.setAccessible(true)` before reading a private field with `field.get(obj)`.",
+      "`field.isAnnotationPresent(NotBlank.class)` for the first rule. For `@Min`, use `Min min = field.getAnnotation(Min.class);` and read `min.value()`.",
+      "`field.getInt(obj)` reads an `int` field. Finish with `Collections.sort(errors)`."
+    ],
+    "explanation": "This is essentially what Hibernate Validator does when Spring sees `@Valid`: it reads the annotations through reflection and checks each rule. The rules are declared once, on the fields, instead of repeated `if` statements in every controller. The field `referralCode` has no annotations, so it's never checked. In the real library, every constraint annotation has its own validator class, and you can write custom constraints the same way."
+  },
+  {
+    "id": "ex4",
+    "type": "java",
+    "title": "Build a mini JUnit",
+    "prompt": "Implement `runTests(testClass)`: find the methods annotated with `@Test` (sorted by name), create a **new instance** for each test, invoke it, and report the results. A test fails when it throws.\n\nExpected output:\n```\nPASS addsNumbers\nFAIL dividesNumbers: 10 / 4 should be 2.5\nPASS handlesNegatives\n2 passed, 1 failed\n```\n`helperNotATest` must never run.",
+    "file": "ex4.java",
+    "solution": "ex4.solution.java",
+    "hints": [
+      "Collect the methods where `m.isAnnotationPresent(Test.class)`, then sort with `Comparator.comparing(Method::getName)`.",
+      "New instance per test: `testClass.getDeclaredConstructor().newInstance()`. Then `test.invoke(instance)`.",
+      "When the test throws, `invoke` throws `InvocationTargetException`. The test's own exception (and its message) is `e.getCause()`."
+    ],
+    "explanation": "This is how JUnit works at its core: find `@Test` methods by reflection, create a fresh instance per test (so tests can't affect each other through fields), invoke them, and report failures. `InvocationTargetException` is reflection's wrapper for \"the method you called threw\"; forgetting to unwrap it is a common mistake. In the next lesson you'll use the real JUnit 5 and its assertions."
+  },
+  {
+    "id": "ex5",
+    "type": "quiz",
+    "title": "Why didn't @Transactional work?",
+    "prompt": "```java\n@Service\nclass ReportService {\n    public void generateAll() {\n        for (long id : ids) generate(id);\n    }\n    @Transactional\n    public void generate(long id) { /* several DB writes */ }\n}\n```\nA controller calls `reportService.generateAll()`. A write inside `generate` fails halfway, and the earlier writes of that report **are not rolled back**. Why?",
+    "options": [
+      "`@Transactional` only works on private methods",
+      "`generate` is called on `this` from inside the same class, so the call skips Spring's proxy and no transaction is started",
+      "Transactions only roll back for checked exceptions",
+      "`@Transactional` needs `@Retention(RUNTIME)` added to the method"
+    ],
+    "answer": 1,
+    "explanation": "Spring adds transactions with a **proxy** around the bean. The controller's call to `generateAll()` goes through the proxy, but `generateAll` has no `@Transactional`; the inner `generate(id)` is a plain call on `this`, which never passes through the proxy. Fixes: annotate `generateAll` (one transaction for all), or move `generate` to a separate bean (one transaction per report). Also note that by default, Spring rolls back only for **unchecked** exceptions, not for checked ones."
+  }
+]

@@ -45,7 +45,8 @@
     "lessons": [
       "spring/01-ioc-di",
       "angular/01-components-binding",
-      "java/15-date-io-regex"
+      "java/15-date-io-regex",
+      "java/16-annotations-reflection"
     ]
   },
   {
