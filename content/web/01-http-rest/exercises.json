@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ex1",
+    "type": "quiz",
+    "title": "Idempotency",
+    "prompt": "A network glitch makes the client send the same request twice. Which method could create a **duplicate** if the API isn't designed carefully?",
+    "options": ["`GET /api/orders/5`", "`PUT /api/orders/5`", "`POST /api/orders`", "`DELETE /api/orders/5`"],
+    "answer": 2,
+    "explanation": "POST isn't idempotent, so each call creates a new order. Real payment APIs accept an *idempotency key* header so the server can ignore repeats."
+  },
+  {
+    "id": "ex2",
+    "type": "quiz",
+    "title": "401 or 403?",
+    "prompt": "A logged-in user with role `EMPLOYEE` calls `DELETE /api/employees/3`, which only `ADMIN` may use. What should the API return?",
+    "options": ["`400 Bad Request`", "`401 Unauthorized`", "`403 Forbidden`", "`404 Not Found`"],
+    "answer": 2,
+    "explanation": "The user **is** authenticated (we know who they are) but isn't authorised. That's 403. A 401 means missing or invalid credentials."
+  },
+  {
+    "id": "ex3",
+    "type": "quiz",
+    "title": "Good REST design",
+    "prompt": "Which endpoint best fits REST conventions for \"get all projects of department 10, second page\"?",
+    "options": [
+      "`POST /api/getProjects` with body `{dept: 10, page: 2}`",
+      "`GET /api/departments/10/projects?page=2`",
+      "`GET /api/projects/getByDept/10/2`",
+      "`GET /api/departmentProjects?action=list&dept=10&page=2`"
+    ],
+    "answer": 1,
+    "explanation": "A noun-based nested resource, GET for reading, and paging as a query parameter."
+  },
+  {
+    "id": "ex4",
+    "type": "quiz",
+    "title": "The CORS error",
+    "prompt": "Angular on `http://localhost:4200` calls your Spring Boot API on `http://localhost:8080` and the browser console shows a CORS error. Where is the fix?",
+    "options": [
+      "In Angular: add a header to the HttpClient request",
+      "On the server: allow the origin `http://localhost:4200` (e.g. `@CrossOrigin` or a CORS config)",
+      "Switch from GET to POST",
+      "It can't be fixed in development"
+    ],
+    "answer": 1,
+    "explanation": "CORS is enforced by the browser based on the **server's** response headers. The server must allow the origin. In development, an Angular proxy (`proxy.conf.json`) is another option, because it makes the calls same-origin."
+  },
+  {
+    "id": "ex5",
+    "type": "quiz",
+    "title": "Status code for create",
+    "prompt": "Your `POST /api/employees` successfully creates an employee. Which response is most correct?",
+    "options": [
+      "`200 OK` with an empty body",
+      "`201 Created` with the new employee (and ideally a `Location` header)",
+      "`204 No Content`",
+      "`302 Found`"
+    ],
+    "answer": 1,
+    "explanation": "201 signals that a resource was created. Returning it (with its new id) saves the client an extra GET."
+  }
+]

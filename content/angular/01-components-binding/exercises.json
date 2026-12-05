@@ -1,0 +1,72 @@
+[
+  {
+    "id": "ex1",
+    "type": "quiz",
+    "title": "Pick the binding",
+    "prompt": "You want a button to be disabled while `isSaving` is true. Which template is correct?",
+    "options": [
+      "`<button disabled=\"{{isSaving}}\">`",
+      "`<button [disabled]=\"isSaving\">`",
+      "`<button (disabled)=\"isSaving\">`",
+      "`<button [(disabled)]=\"isSaving\">`"
+    ],
+    "answer": 1,
+    "explanation": "Property binding `[disabled]` sets the DOM property to the boolean. Interpolation would set the attribute to the string \"false\", and any value of the `disabled` attribute disables the button. `( )` is for events."
+  },
+  {
+    "id": "ex2",
+    "type": "quiz",
+    "title": "Child to parent",
+    "prompt": "A child `<app-cart-item>` needs to tell its parent that the user clicked \"remove\". What's the idiomatic way?",
+    "options": [
+      "The child calls a method on the parent through a global variable",
+      "An `@Output()` `EventEmitter` in the child that the parent listens to with `(remove)=\"...\"`",
+      "An `@Input()` in the child",
+      "Reload the page"
+    ],
+    "answer": 1,
+    "explanation": "Inputs carry data **down**, outputs carry events **up**. For siblings or distant components, use a shared service (often with a signal or a `BehaviorSubject`)."
+  },
+  {
+    "id": "ex3",
+    "type": "quiz",
+    "title": "The request that never fires",
+    "prompt": "```ts\nngOnInit() {\n  this.http.get('/api/employees');\n}\n```\nThe Network tab shows no request. Why?",
+    "options": [
+      "HttpClient only works in services",
+      "Observables from HttpClient are cold: nothing happens until you `subscribe()` (or use the `async` pipe)",
+      "`ngOnInit` runs before HttpClient is ready",
+      "GET requests are cached by default"
+    ],
+    "answer": 1,
+    "explanation": "An HttpClient call only *describes* a request. Subscribing executes it. The same is true for every cold Observable."
+  },
+  {
+    "id": "ex4",
+    "type": "quiz",
+    "title": "Constructor or ngOnInit?",
+    "prompt": "Where should a component that receives `@Input() deptId` load that department's employees?",
+    "options": [
+      "In the constructor",
+      "In `ngOnInit` (or `ngOnChanges` if `deptId` can change later)",
+      "In `ngOnDestroy`",
+      "In the template"
+    ],
+    "answer": 1,
+    "explanation": "Inputs aren't set during construction. `ngOnInit` runs after the first inputs arrive. If the input can change while the component is alive, react in `ngOnChanges` (or use a signal input with `effect`/`computed`)."
+  },
+  {
+    "id": "ex5",
+    "type": "quiz",
+    "title": "Where does the logic go?",
+    "prompt": "Several components need the logged-in user and call `/api/me`. Where should that code live?",
+    "options": [
+      "Copy it into each component",
+      "In an `@Injectable({ providedIn: 'root' })` service that the components inject",
+      "In `main.ts`",
+      "In a global `window.user` variable"
+    ],
+    "answer": 1,
+    "explanation": "A root-provided service is a singleton shared across the app: one place for the HTTP call and the cached state. It's the same idea as a Spring `@Service`."
+  }
+]

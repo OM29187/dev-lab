@@ -1,0 +1,65 @@
+[
+  {
+    "id": "ex1",
+    "type": "predict",
+    "title": "Collection gotchas",
+    "prompt": "Predict the four lines. One of them is a famous trap with `List<Integer>`.",
+    "file": "ex1.java",
+    "hints": [
+      "`list.remove(1)` with an `int` argument removes by **index**, not by value.",
+      "A `Set` ignores duplicates, and `TreeSet` keeps elements sorted.",
+      "`put` with an existing key replaces the value and returns the old one."
+    ],
+    "explanation": "`remove(1)` calls `remove(int index)`, so it removes the element at index 1 (the value 20). To remove the value 1 you'd write `remove(Integer.valueOf(1))`. `TreeSet` sorts and drops the duplicate. `put` returns the previous value (`1`), and the map ends with `{a=2}`."
+  },
+  {
+    "id": "ex2",
+    "type": "java",
+    "title": "Word frequency",
+    "prompt": "Implement `countWords(String text)`: return a map from each word (lowercase) to how many times it appears. Words are separated by spaces.\n\nReturn a `TreeMap` so the output is sorted alphabetically.",
+    "file": "ex2.java",
+    "solution": "ex2.solution.java",
+    "hints": [
+      "`text.toLowerCase().split(\" \")` gives the words.",
+      "`map.merge(word, 1, Integer::sum)` adds 1, or starts at 1 for a new word.",
+      "Without `merge`: `map.put(w, map.getOrDefault(w, 0) + 1)`."
+    ],
+    "explanation": "This counting pattern (`merge` or `getOrDefault`) solves many interview problems: anagrams, first unique character, top-k frequent. Each insert in a `TreeMap` is O(log n); with a `HashMap` it would be O(1) but unordered."
+  },
+  {
+    "id": "ex3",
+    "type": "java",
+    "title": "Fix the HashSet duplicates",
+    "prompt": "The `Employee` class overrides `equals` but **not** `hashCode`, so the `HashSet` keeps duplicates. Fix the class so the set has 2 employees and `contains` works.",
+    "file": "ex3.java",
+    "solution": "ex3.solution.java",
+    "hints": [
+      "Add `@Override public int hashCode()`.",
+      "Use the same field that `equals` uses: `return Integer.hashCode(id);` or `Objects.hash(id)`."
+    ],
+    "explanation": "`HashSet` first finds the bucket with `hashCode()`, and only then calls `equals()`. Without a matching `hashCode`, equal objects land in different buckets and are never compared. Always override both together, or use a `record`."
+  },
+  {
+    "id": "ex4",
+    "type": "quiz",
+    "title": "Pick the collection",
+    "prompt": "You need fast lookups by userId, and the iteration order must match insertion order. Which do you choose?",
+    "options": ["`HashMap`", "`TreeMap`", "`LinkedHashMap`", "`ArrayList`"],
+    "answer": 2,
+    "explanation": "`LinkedHashMap` has O(1) lookups like `HashMap`, plus a linked list that remembers insertion order. `TreeMap` sorts by key (O(log n)); `HashMap` has no order guarantee."
+  },
+  {
+    "id": "ex5",
+    "type": "quiz",
+    "title": "HashMap internals",
+    "prompt": "What happens in Java 8+ when many keys collide in the same HashMap bucket?",
+    "options": [
+      "The map throws an exception",
+      "After a threshold (8), the bucket's linked list becomes a balanced tree, so lookups are O(log n)",
+      "The new key replaces the old one",
+      "The map immediately doubles its size"
+    ],
+    "answer": 1,
+    "explanation": "Colliding entries share a bucket. Java 8 *treeifies* a bucket once it has 8 entries (and the table has at least 64 buckets), so the worst case drops from O(n) to O(log n)."
+  }
+]

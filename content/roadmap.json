@@ -1,0 +1,28 @@
+[
+  {
+    "weeks": "1–3",
+    "focus": "Java core (memory, Strings, OOP), Big-O, arrays and strings. SQL basics on the side.",
+    "lessons": ["java/01-variables-memory", "java/02-strings", "java/03-oop", "dsa/01-big-o", "dsa/02-arrays-two-pointers", "sql/01-select-basics"]
+  },
+  {
+    "weeks": "4–7",
+    "focus": "Collections, exceptions, hashmaps, stacks, queues, linked lists, recursion. GROUP BY and joins.",
+    "lessons": ["java/04-collections", "java/05-exceptions", "dsa/03-hashing", "sql/02-group-by", "sql/03-joins"]
+  },
+  {
+    "weeks": "8–11",
+    "focus": "Trees, graphs, binary search, basic DP. HTTP, REST, OS basics. Build one project.",
+    "lessons": ["web/01-http-rest"]
+  },
+  {
+    "weeks": "12–14",
+    "focus": "Spring Boot and Angular in depth, basic system design. Resume, start applying.",
+    "lessons": ["spring/01-ioc-di", "angular/01-components-binding"]
+  },
+  {
+    "weeks": "15–16",
+    "focus": "Mock interviews, revise weak areas with flashcards, keep applying.",
+    "lessons": [],
+    "note": "Use Flashcards daily and redo exercises you found hard"
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "ex1",
+    "type": "java",
+    "title": "Pair with target sum (sorted)",
+    "prompt": "Given a **sorted** array and a target, return the indexes `[i, j]` (i < j) of two numbers that add up to the target, or `[-1, -1]` if there are none.\n\nUse two pointers for O(n). Don't use nested loops.",
+    "file": "ex1.java",
+    "solution": "ex1.solution.java",
+    "hints": [
+      "`left = 0`, `right = nums.length - 1`, loop while `left < right`.",
+      "Sum too small? `left++`. Too big? `right--`."
+    ],
+    "explanation": "Each step discards one element that can't be part of the answer, so at most n steps. O(n) time, O(1) space. The unsorted version of this problem (Two Sum) needs a HashMap; it's in the next lesson."
+  },
+  {
+    "id": "ex2",
+    "type": "java",
+    "title": "Move zeroes to the end",
+    "prompt": "Move all `0`s to the end of the array **in place**, keeping the order of the non-zero elements.\n\n`[0, 1, 0, 3, 12]` becomes `[1, 3, 12, 0, 0]`.\n\nDon't create another array.",
+    "file": "ex2.java",
+    "solution": "ex2.solution.java",
+    "hints": [
+      "Use `slow` = the position where the next non-zero number should go.",
+      "Loop `fast` over the array. When `nums[fast] != 0`, write it to `nums[slow]` and `slow++`.",
+      "Finally, fill positions from `slow` to the end with 0."
+    ],
+    "explanation": "The slow/fast pattern: `fast` reads every element, `slow` writes the kept ones. O(n) time, O(1) space, and the relative order is preserved."
+  },
+  {
+    "id": "ex3",
+    "type": "java",
+    "title": "Best k-day sales (sliding window)",
+    "prompt": "Return the maximum sum of any `k` **consecutive** elements. Assume `1 <= k <= nums.length`.\n\nYour solution should be O(n): don't re-add the whole window each time.",
+    "file": "ex3.java",
+    "solution": "ex3.solution.java",
+    "hints": [
+      "Add `nums[right]` to the window as `right` moves.",
+      "Once the window has more than k elements, subtract `nums[right - k]`.",
+      "Update the best once `right >= k - 1`."
+    ],
+    "explanation": "Instead of summing k elements for every start (O(n·k)), we slide: add the new element, remove the old one. O(n) total."
+  },
+  {
+    "id": "ex4",
+    "type": "quiz",
+    "title": "Spot the pattern",
+    "prompt": "\"Find the length of the longest substring without repeating characters.\" Which pattern fits best?",
+    "options": ["Opposite-end pointers", "Sliding window", "Sort then binary search", "Nested loops; nothing better exists"],
+    "answer": 1,
+    "explanation": "\"Longest contiguous substring with a condition\" is the sliding-window signal: grow `right`, and shrink `left` when a character repeats (tracking characters in a HashSet/HashMap). O(n)."
+  }
+]

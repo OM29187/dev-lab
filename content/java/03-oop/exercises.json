@@ -1,0 +1,56 @@
+[
+  {
+    "id": "ex1",
+    "type": "predict",
+    "title": "Which method runs?",
+    "prompt": "Predict the four lines. Watch out for the field and the static method.",
+    "file": "ex1.java",
+    "hints": [
+      "Instance methods are chosen by the **actual object** at runtime.",
+      "Fields and static methods are chosen by the **declared type** of the variable."
+    ],
+    "explanation": "`a.sound()` runs `Dog.sound()` (overriding, decided at runtime). `a.name` reads `Animal`'s field because fields are not polymorphic. `a.type()` is static, so it uses the declared type `Animal` (method hiding). `d.name` reads `Dog`'s field."
+  },
+  {
+    "id": "ex2",
+    "type": "java",
+    "title": "Shapes with abstraction",
+    "prompt": "Complete the classes so that the output lists each shape's area with two decimals.\n\n- `Circle(double r)`: area = π × r²\n- `Rectangle(double w, double h)`: area = w × h\n\nBoth extend the abstract class `Shape`. Don't change `main`.",
+    "file": "ex2.java",
+    "solution": "ex2.solution.java",
+    "hints": [
+      "Store the constructor arguments in `private final` fields.",
+      "Use `Math.PI * r * r` for the circle.",
+      "`name()` can return a fixed string such as `\"Circle\"`."
+    ],
+    "explanation": "`main` only knows about `Shape`, yet each object computes its own area. That is polymorphism: adding a `Triangle` later needs **no change** to the loop (the open/closed principle)."
+  },
+  {
+    "id": "ex3",
+    "type": "quiz",
+    "title": "Overloading vs overriding",
+    "prompt": "Which statement is **true**?",
+    "options": [
+      "Overriding is resolved at compile time",
+      "Overloaded methods must have different return types",
+      "Overloading needs a different parameter list; overriding keeps the same signature",
+      "Static methods can be overridden"
+    ],
+    "answer": 2,
+    "explanation": "Overloading = same name, different parameters (compile time). Overriding = same signature in a subclass (runtime). Return type alone can't distinguish overloads, and static methods are hidden, not overridden."
+  },
+  {
+    "id": "ex4",
+    "type": "quiz",
+    "title": "Encapsulation in practice",
+    "prompt": "Why make `balance` private in `BankAccount` and change it only through `withdraw()`?",
+    "options": [
+      "Private fields make the code run faster",
+      "So the class can enforce its rules (no negative balance) in one place",
+      "Because Java doesn't allow public fields",
+      "So subclasses can override the field"
+    ],
+    "answer": 1,
+    "explanation": "Encapsulation lets the object protect its own invariants. All changes go through methods that validate them."
+  }
+]

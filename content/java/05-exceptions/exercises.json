@@ -1,0 +1,52 @@
+[
+  {
+    "id": "ex1",
+    "type": "predict",
+    "title": "When does finally run?",
+    "prompt": "Predict every line, in order.",
+    "file": "ex1.java",
+    "hints": [
+      "`finally` runs before the method actually returns.",
+      "In `test(0)`, dividing by zero throws `ArithmeticException`, so `catch` runs, then `finally`.",
+      "The value to return is computed **before** `finally` runs."
+    ],
+    "explanation": "For `test(2)`, `try` computes the return value 5, then `finally` prints, then the method returns. For `test(0)`, `10 / 0` throws, `catch` prints and computes -1, then `finally` prints. `main` prints each result after its method finishes."
+  },
+  {
+    "id": "ex2",
+    "type": "java",
+    "title": "Validate with a custom exception",
+    "prompt": "1. Give `InvalidAgeException` (already unchecked, since it extends `RuntimeException`) a constructor that takes a message.\n2. In `parseAge`, throw it with the message `not a number: <input>` when the text isn't a number, and `out of range: <age>` when age < 0 or > 150.\n3. Return the age otherwise.\n\n`main` is already written.",
+    "file": "ex2.java",
+    "solution": "ex2.solution.java",
+    "hints": [
+      "Constructor: `InvalidAgeException(String message) { super(message); }`",
+      "Wrap `Integer.parseInt(text)` in try/catch for `NumberFormatException`, and throw your exception from the catch block.",
+      "Bonus: add a second constructor `(String message, Throwable cause)` and pass the `NumberFormatException` as the cause, so the original stack trace isn't lost."
+    ],
+    "explanation": "Turning a low-level `NumberFormatException` into a meaningful domain exception is a common pattern. In Spring, a `@RestControllerAdvice` could map `InvalidAgeException` to HTTP 400 Bad Request."
+  },
+  {
+    "id": "ex3",
+    "type": "quiz",
+    "title": "Checked or unchecked?",
+    "prompt": "Which of these is a **checked** exception?",
+    "options": ["`NullPointerException`", "`IllegalArgumentException`", "`IOException`", "`ArrayIndexOutOfBoundsException`"],
+    "answer": 2,
+    "explanation": "`IOException` extends `Exception` directly, so the compiler forces you to handle or declare it. The others extend `RuntimeException`."
+  },
+  {
+    "id": "ex4",
+    "type": "quiz",
+    "title": "Spring transactions",
+    "prompt": "A `@Transactional` service method saves an order and then throws a checked `IOException`. With default settings, what happens to the saved order?",
+    "options": [
+      "It is rolled back",
+      "It is committed: by default only unchecked exceptions trigger a rollback",
+      "Spring retries the method",
+      "The application crashes"
+    ],
+    "answer": 1,
+    "explanation": "Default rollback rules cover `RuntimeException` and `Error` only. Add `rollbackFor = Exception.class` to roll back on checked exceptions too."
+  }
+]

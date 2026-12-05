@@ -1,0 +1,72 @@
+[
+  {
+    "id": "ex1",
+    "type": "sql",
+    "title": "Who works where",
+    "prompt": "Show each employee's `name` and their department's name as `department`, sorted by employee name. Employees without a department should **not** appear.",
+    "starter": "SELECT e.name, d.name AS department\nFROM employees e\n",
+    "solution": "SELECT e.name, d.name AS department\nFROM employees e\nJOIN departments d ON d.dept_id = e.dept_id\nORDER BY e.name;",
+    "ordered": true,
+    "hints": [
+      "`JOIN departments d ON d.dept_id = e.dept_id`",
+      "Sort with `ORDER BY e.name`. A bare `name` is ambiguous because both tables have it."
+    ],
+    "explanation": "An INNER JOIN keeps only matches, so Neha (no department) is dropped. That was the requirement here."
+  },
+  {
+    "id": "ex2",
+    "type": "sql",
+    "title": "Headcount, including empty departments",
+    "prompt": "List **every** department's `name` with its number of employees as `headcount`, including departments with **0** people. Sort by headcount descending, then name.",
+    "starter": "",
+    "solution": "SELECT d.name, COUNT(e.emp_id) AS headcount\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id\nGROUP BY d.dept_id, d.name\nORDER BY headcount DESC, d.name;",
+    "ordered": true,
+    "hints": [
+      "Start `FROM departments d` so every department is on the left side.",
+      "Count a column from the right table: `COUNT(e.emp_id)`, not `COUNT(*)`."
+    ],
+    "explanation": "With `COUNT(*)`, Marketing would show 1, because the LEFT JOIN creates one row with NULLs. `COUNT(e.emp_id)` ignores NULLs and gives 0. This exact bug shows up in real reports."
+  },
+  {
+    "id": "ex3",
+    "type": "sql",
+    "title": "Employees and their managers",
+    "prompt": "Show `employee` (name) and `manager` (manager's name) for every employee **who has a manager**. Sort by manager name, then employee name.",
+    "starter": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\n",
+    "solution": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.emp_id = e.manager_id\nORDER BY manager, employee;",
+    "ordered": true,
+    "hints": [
+      "Join `employees` to itself with a second alias: `JOIN employees m ON m.emp_id = e.manager_id`.",
+      "An INNER JOIN automatically drops Anita, who has no manager."
+    ],
+    "explanation": "A self join treats one table as two roles. Use LEFT JOIN instead if you want to include people without a manager (with NULL)."
+  },
+  {
+    "id": "ex4",
+    "type": "sql",
+    "title": "Departments without projects",
+    "prompt": "Find the `name` of every department that has **no project**. Sort by name.",
+    "starter": "",
+    "solution": "SELECT d.name\nFROM departments d\nLEFT JOIN projects p ON p.dept_id = d.dept_id\nWHERE p.project_id IS NULL\nORDER BY d.name;",
+    "ordered": true,
+    "hints": [
+      "LEFT JOIN departments to projects, then keep the rows where the project side is NULL.",
+      "Alternative: `WHERE NOT EXISTS (SELECT 1 FROM projects p WHERE p.dept_id = d.dept_id)`."
+    ],
+    "explanation": "This is the anti-join pattern. `NOT EXISTS` is equivalent and often clearer. Avoid `NOT IN` with a subquery that might return NULLs: it returns no rows at all."
+  },
+  {
+    "id": "ex5",
+    "type": "quiz",
+    "title": "The disappearing LEFT JOIN",
+    "prompt": "This query was meant to list all departments, plus any employee earning over 100000. Why are some departments missing?\n\n```sql\nSELECT d.name, e.name\nFROM departments d\nLEFT JOIN employees e ON e.dept_id = d.dept_id\nWHERE e.salary > 100000;\n```",
+    "options": [
+      "LEFT JOIN doesn't work with numbers",
+      "The WHERE condition on `e` removes the NULL rows, so it behaves like an INNER JOIN",
+      "It needs a GROUP BY",
+      "`d.name` and `e.name` conflict"
+    ],
+    "answer": 1,
+    "explanation": "For departments with no matching employee, `e.salary` is NULL and `NULL > 100000` isn't true, so WHERE drops them. Move the condition into ON: `... ON e.dept_id = d.dept_id AND e.salary > 100000`."
+  }
+]

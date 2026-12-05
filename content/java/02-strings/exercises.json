@@ -1,0 +1,52 @@
+[
+  {
+    "id": "ex1",
+    "type": "predict",
+    "title": "Pool or not?",
+    "prompt": "Predict the five lines of output.",
+    "file": "ex1.java",
+    "hints": [
+      "Literals with the same text share one object from the pool.",
+      "`concat` returns a new String; it doesn't change `s`.",
+      "`\"ja\" + \"va\"` is two literals, so the compiler joins them at compile time into the literal `\"java\"`."
+    ],
+    "explanation": "`a == b` is true (same pooled literal). `a == c` is false (`new` creates a heap object). `s` is unchanged because Strings are immutable and the result of `concat` was discarded. `\"ja\" + \"va\"` is a compile-time constant, so it is the pooled `\"java\"` and `==` is true."
+  },
+  {
+    "id": "ex2",
+    "type": "java",
+    "title": "Reverse each word",
+    "prompt": "Implement `reverseWords(String sentence)` so that each word is reversed but the word order stays the same.\n\n`\"I love Java\"` becomes `\"I evol avaJ\"`.\n\nWords are separated by single spaces. Use a `StringBuilder`.",
+    "file": "ex2.java",
+    "solution": "ex2.solution.java",
+    "hints": [
+      "`sentence.split(\" \")` gives you an array of words.",
+      "`new StringBuilder(word).reverse().toString()` reverses one word.",
+      "Add a space between words, not after the last one. `String.join(\" \", parts)` can help."
+    ],
+    "explanation": "Split into words, reverse each with `StringBuilder.reverse()`, then join with spaces. Time: O(n), where n is the length of the sentence."
+  },
+  {
+    "id": "ex3",
+    "type": "java",
+    "title": "Is it a palindrome?",
+    "prompt": "Implement `isPalindrome(String s)`. Ignore case and anything that is not a letter or digit.\n\n`\"A man, a plan, a canal: Panama\"` is a palindrome.\n\nTry to do it **without** creating a reversed copy: use two indexes moving towards each other.",
+    "file": "ex3.java",
+    "solution": "ex3.solution.java",
+    "hints": [
+      "Start with `int left = 0, right = s.length() - 1;`.",
+      "Skip characters where `!Character.isLetterOrDigit(c)`.",
+      "Compare `Character.toLowerCase(s.charAt(left))` with the same for `right`."
+    ],
+    "explanation": "This is the **two pointers** pattern: O(n) time and O(1) extra space, because we never build a new string. You'll meet the pattern again in the DSA track."
+  },
+  {
+    "id": "ex4",
+    "type": "quiz",
+    "title": "Which to use?",
+    "prompt": "You're building a CSV line from 10,000 values inside a single method. Which is best?",
+    "options": ["`String` with `+=`", "`StringBuilder`", "`StringBuffer`", "`String.concat()` in a loop"],
+    "answer": 1,
+    "explanation": "`StringBuilder` is mutable and not synchronized: the fastest choice when only one thread uses it. `+=` and `concat` create a new String on every iteration."
+  }
+]

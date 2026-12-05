@@ -1,0 +1,56 @@
+[
+  {
+    "id": "ex1",
+    "type": "quiz",
+    "title": "Where does it live?",
+    "prompt": "In `void run() { User u = new User(); }`, where are `u` and the `User` object stored?",
+    "options": [
+      "Both on the stack",
+      "Both on the heap",
+      "`u` (the reference) on the stack, the `User` object on the heap",
+      "`u` on the heap, the `User` object on the stack"
+    ],
+    "answer": 2,
+    "explanation": "Local variables live in the method's stack frame. Objects created with `new` always live on the heap. `u` only holds the address of the object."
+  },
+  {
+    "id": "ex2",
+    "type": "predict",
+    "title": "Pass-by-value in action",
+    "prompt": "Predict all four lines of output **before** you run anything. Then click Check.",
+    "file": "ex2.java",
+    "hints": [
+      "`s.append(...)` changes the object that both `s` and `msg` point to.",
+      "`s = new StringBuilder(...)` only repoints the local parameter `s`. `msg` still points to the old object.",
+      "`new String(...)` always creates a new object, so `==` compares two different references."
+    ],
+    "explanation": "`msg` becomes \"Hello World\" because `append` changed the shared object. Reassigning `s` and `n` inside the method only changed local copies, so `num` stays 10. `p == q` is false (two objects) and `p.equals(q)` is true (same content)."
+  },
+  {
+    "id": "ex3",
+    "type": "java",
+    "title": "Change in place vs return a copy",
+    "prompt": "Implement both methods:\n\n- `doubleInPlace(int[] arr)` doubles every element **of the same array**.\n- `doubledCopy(int[] arr)` returns a **new** array with doubled values and leaves `arr` unchanged.\n\nThe `main` method prints the results. Click **Check** when ready.",
+    "file": "ex3.java",
+    "solution": "ex3.solution.java",
+    "hints": [
+      "For in-place: loop with an index `for (int i = 0; i < arr.length; i++)` and assign `arr[i] = arr[i] * 2`.",
+      "For the copy: create `int[] result = new int[arr.length];` and fill it, without touching `arr`."
+    ],
+    "explanation": "`doubleInPlace` works because the method receives a copy of the **reference**, which still points to the caller's array. `doubledCopy` allocates a new array on the heap, so the original stays untouched. Prefer returning new objects when callers shouldn't be surprised by changes."
+  },
+  {
+    "id": "ex4",
+    "type": "quiz",
+    "title": "The interview question",
+    "prompt": "Which statement about Java is correct?",
+    "options": [
+      "Java passes primitives by value and objects by reference",
+      "Java always passes by value; for objects the value is a copy of the reference",
+      "Java always passes by reference",
+      "It depends on whether the parameter is `final`"
+    ],
+    "answer": 1,
+    "explanation": "Everything is passed by value. For objects, the value copied is the reference. That's why a method can mutate the object but can't make the caller's variable point somewhere else."
+  }
+]

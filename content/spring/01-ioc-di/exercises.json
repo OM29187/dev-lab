@@ -1,0 +1,56 @@
+[
+  {
+    "id": "ex1",
+    "type": "java",
+    "title": "Refactor to constructor injection",
+    "prompt": "`OrderService` creates its own `EmailSender`, so it can't be tested. Refactor it:\n\n1. Give it a `private final NotificationSender sender` field set through the **constructor**.\n2. Remove the `new EmailSender()` from inside it.\n3. In `main`, create the service with the provided `FakeSender` (this is what a unit test does) so the output matches.\n\nExpected output:\n```\nSaved order: Laptop\nSaved order: Mouse\nFake sender captured: [Order placed: Laptop, Order placed: Mouse]\n```",
+    "file": "ex1.java",
+    "solution": "ex1.solution.java",
+    "hints": [
+      "`OrderService(NotificationSender sender) { this.sender = sender; }`",
+      "In `main`: `FakeSender fake = new FakeSender(); OrderService service = new OrderService(fake);`"
+    ],
+    "explanation": "This is exactly what Spring does for you: it calls the constructor with the right bean. In tests you pass a fake or a Mockito mock instead. Because the service depends on the **interface**, it never needs to change."
+  },
+  {
+    "id": "ex2",
+    "type": "predict",
+    "title": "Singleton vs prototype",
+    "prompt": "This is a mini \"container\" that mimics Spring's scopes. Predict the output.",
+    "file": "ex2.java",
+    "hints": [
+      "Singleton: the container creates the object once and caches it.",
+      "Prototype: a new object on every `getBean` call.",
+      "The counter increases every time a constructor runs."
+    ],
+    "explanation": "The singleton constructor runs once, so both lookups return the same object (`true`). The prototype runs its constructor on every lookup (`false`). Spring beans are singletons by default, which is why they must be stateless."
+  },
+  {
+    "id": "ex3",
+    "type": "quiz",
+    "title": "Why constructor injection?",
+    "prompt": "Which is **not** an advantage of constructor injection over field injection?",
+    "options": [
+      "Dependencies can be `final`",
+      "You can unit test with `new MyService(fakeDep)` and no Spring context",
+      "It makes the application start faster",
+      "Required dependencies are obvious from the constructor"
+    ],
+    "answer": 2,
+    "explanation": "Startup speed is about the same. The real benefits are immutability, testability and clarity."
+  },
+  {
+    "id": "ex4",
+    "type": "quiz",
+    "title": "Shared state bug",
+    "prompt": "A `@Service` stores `private String currentUser;` and sets it at the start of each request. Under load, users sometimes see each other's data. Why?",
+    "options": [
+      "Spring creates a new service for every request",
+      "The service is a singleton shared by all request threads, so they overwrite the same field",
+      "Strings are immutable",
+      "`@Service` beans are prototype-scoped"
+    ],
+    "answer": 1,
+    "explanation": "Singleton beans are shared across threads. Keep services stateless: pass request data as method parameters (or use request-scoped beans or the security context)."
+  }
+]

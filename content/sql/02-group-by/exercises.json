@@ -1,0 +1,53 @@
+[
+  {
+    "id": "ex1",
+    "type": "quiz",
+    "title": "COUNT(*) vs COUNT(column)",
+    "prompt": "The `employees` table has 14 rows, and 3 of them have a `commission_pct`. What does this return?\n\n```sql\nSELECT COUNT(*), COUNT(commission_pct) FROM employees;\n```",
+    "options": ["14, 14", "14, 3", "3, 3", "14, 11"],
+    "answer": 1,
+    "explanation": "`COUNT(*)` counts rows. `COUNT(column)` counts only non-NULL values in that column."
+  },
+  {
+    "id": "ex2",
+    "type": "sql",
+    "title": "Headcount per department",
+    "prompt": "Show `dept_id` and the number of employees as `headcount` for each department. **Leave out** employees with no department. Sort by `dept_id`.",
+    "starter": "SELECT dept_id, COUNT(*) AS headcount\nFROM employees\n",
+    "solution": "SELECT dept_id, COUNT(*) AS headcount\nFROM employees\nWHERE dept_id IS NOT NULL\nGROUP BY dept_id\nORDER BY dept_id;",
+    "ordered": true,
+    "hints": [
+      "Rows without a department should be removed **before** grouping. Which clause does that?",
+      "`WHERE dept_id IS NOT NULL` then `GROUP BY dept_id`."
+    ],
+    "explanation": "Without the WHERE you'd get an extra group with `dept_id = NULL`: GROUP BY puts all NULLs into one group."
+  },
+  {
+    "id": "ex3",
+    "type": "sql",
+    "title": "Departments with a high average",
+    "prompt": "List `dept_id` and the rounded average salary as `avg_salary` (0 decimals) for departments whose average salary is **greater than 85000**. Highest average first.",
+    "starter": "SELECT dept_id, ROUND(AVG(salary)) AS avg_salary\nFROM employees\nGROUP BY dept_id\n",
+    "solution": "SELECT dept_id, ROUND(AVG(salary)) AS avg_salary\nFROM employees\nGROUP BY dept_id\nHAVING AVG(salary) > 85000\nORDER BY avg_salary DESC;",
+    "ordered": true,
+    "hints": [
+      "The condition is on an aggregate, so it goes in `HAVING`, not `WHERE`.",
+      "`HAVING AVG(salary) > 85000`. Finance averages exactly 85000, so it shouldn't appear."
+    ],
+    "explanation": "HAVING filters after grouping, so it can use `AVG()`. Finance's average is exactly 85000, and `>` excludes it. Watch boundary conditions like this in interviews."
+  },
+  {
+    "id": "ex4",
+    "type": "sql",
+    "title": "Jobs per department",
+    "prompt": "For department **10**, show each `job_title` and how many people have it (`cnt`). Show only job titles held by **2 or more** people. Sort by `cnt` descending, then `job_title`.",
+    "starter": "",
+    "solution": "SELECT job_title, COUNT(*) AS cnt\nFROM employees\nWHERE dept_id = 10\nGROUP BY job_title\nHAVING COUNT(*) >= 2\nORDER BY cnt DESC, job_title;",
+    "ordered": true,
+    "hints": [
+      "WHERE for the department (a row filter), HAVING for the count (a group filter).",
+      "`HAVING COUNT(*) >= 2`"
+    ],
+    "explanation": "This query uses every clause in the right order: WHERE → GROUP BY → HAVING → ORDER BY."
+  }
+]

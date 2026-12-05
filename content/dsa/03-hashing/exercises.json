@@ -1,0 +1,55 @@
+[
+  {
+    "id": "ex1",
+    "type": "java",
+    "title": "Two Sum",
+    "prompt": "Return the indexes `[i, j]` (i < j) of two numbers that add up to `target`. The array is **not** sorted. Return `[-1, -1]` if there is no pair.\n\nAim for O(n) with a `HashMap`.",
+    "file": "ex1.java",
+    "solution": "ex1.solution.java",
+    "hints": [
+      "Map each value you've seen to its index.",
+      "For `nums[i]`, check whether `target - nums[i]` is already in the map **before** adding `nums[i]`. That prevents using the same element twice."
+    ],
+    "explanation": "One pass. Each lookup and insert is O(1) on average, so O(n) time and O(n) space. This is LeetCode #1, one of the most asked questions anywhere."
+  },
+  {
+    "id": "ex2",
+    "type": "java",
+    "title": "First non-repeating character",
+    "prompt": "Return the index of the first character that appears **exactly once** in the string, or `-1`.\n\n`\"leetcode\"` gives 0, `\"loveleetcode\"` gives 2.\n\nOnly lowercase letters are used.",
+    "file": "ex2.java",
+    "solution": "ex2.solution.java",
+    "hints": [
+      "Two passes: first count every character, then find the first with count 1.",
+      "An `int[26]` works as a counter: `freq[c - 'a']++`."
+    ],
+    "explanation": "Counting first, then scanning, is O(n) time. The counter has a fixed size of 26, so it's O(1) extra space."
+  },
+  {
+    "id": "ex3",
+    "type": "java",
+    "title": "Are they anagrams?",
+    "prompt": "Return `true` if `t` is an anagram of `s` (same letters, same counts, any order). Do it in O(n): no sorting.",
+    "file": "ex3.java",
+    "solution": "ex3.solution.java",
+    "hints": [
+      "If the lengths differ, return false straight away.",
+      "Increment a counter for each char of `s`, decrement for each char of `t`. All counters must end at 0."
+    ],
+    "explanation": "One counter array, +1 for `s` and -1 for `t`: O(n) time, O(1) space. Sorting both strings works too but costs O(n log n)."
+  },
+  {
+    "id": "ex4",
+    "type": "quiz",
+    "title": "Why is it faster?",
+    "prompt": "Why does Two Sum with a HashMap beat checking every pair?",
+    "options": [
+      "HashMap sorts the numbers",
+      "Each \"is the partner already seen?\" check becomes O(1) instead of an O(n) scan",
+      "It uses less memory",
+      "Java optimises nested loops automatically"
+    ],
+    "answer": 1,
+    "explanation": "We replaced an inner search loop with a constant-time lookup, trading O(n) memory for time."
+  }
+]

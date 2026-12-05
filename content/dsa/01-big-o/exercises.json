@@ -1,0 +1,43 @@
+[
+  {
+    "id": "ex1",
+    "type": "quiz",
+    "title": "Nested loops",
+    "prompt": "What is the time complexity?\n\n```java\nfor (int i = 0; i < n; i++)\n    for (int j = i; j < n; j++)\n        count++;\n```",
+    "options": ["O(n)", "O(n log n)", "O(n²)", "O(2ⁿ)"],
+    "answer": 2,
+    "explanation": "The inner loop runs n + (n-1) + … + 1 = n(n+1)/2 times. Drop the constants and you get O(n²). Starting `j` at `i` halves the work, but it's still quadratic."
+  },
+  {
+    "id": "ex2",
+    "type": "quiz",
+    "title": "Halving",
+    "prompt": "What is the time complexity?\n\n```java\nint steps = 0;\nfor (int i = n; i > 1; i = i / 2) steps++;\n```",
+    "options": ["O(1)", "O(log n)", "O(n)", "O(n / 2)"],
+    "answer": 1,
+    "explanation": "`i` halves each time, so the loop runs about log₂(n) times. Binary search is O(log n) for the same reason."
+  },
+  {
+    "id": "ex3",
+    "type": "quiz",
+    "title": "The hidden loop",
+    "prompt": "`names` is an `ArrayList` with n items and `ids` has n items. What is the complexity?\n\n```java\nfor (String id : ids)\n    if (names.contains(id)) found++;\n```",
+    "options": ["O(n)", "O(n log n)", "O(n²)", "O(1)"],
+    "answer": 2,
+    "explanation": "`ArrayList.contains` scans the list, which is O(n), and it runs n times, so O(n²). Put `names` in a `HashSet` first and it becomes O(n)."
+  },
+  {
+    "id": "ex4",
+    "type": "java",
+    "title": "Second largest in one pass",
+    "prompt": "Implement `secondLargest(int[] nums)` in **O(n) time and O(1) space**: no sorting, no extra collections.\n\nReturn the second largest **distinct** value, or `-1` if it doesn't exist.\n\n`[3, 9, 1, 9, 7]` gives `7`.",
+    "file": "ex4.java",
+    "solution": "ex4.solution.java",
+    "hints": [
+      "Keep two variables, `first` and `second`, both starting at `Integer.MIN_VALUE`.",
+      "If `x > first`: the old `first` becomes `second`, and `x` becomes `first`.",
+      "Else if `x < first && x > second`: update `second`. The `x < first` check skips duplicates of the max."
+    ],
+    "explanation": "One loop, two variables: O(n) time, O(1) space. Sorting first works too, but costs O(n log n) and is the answer interviewers want you to improve on."
+  }
+]

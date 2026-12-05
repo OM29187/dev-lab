@@ -1,0 +1,57 @@
+[
+  {
+    "id": "ex1",
+    "type": "sql",
+    "title": "Well-paid engineers",
+    "prompt": "List the `name` and `salary` of employees in department **10** who earn **more than 90000**, highest salary first. If two salaries are equal, sort those rows by name A–Z.",
+    "starter": "SELECT name, salary\nFROM employees\n-- your WHERE and ORDER BY here\n",
+    "solution": "SELECT name, salary\nFROM employees\nWHERE dept_id = 10 AND salary > 90000\nORDER BY salary DESC, name;",
+    "ordered": true,
+    "hints": [
+      "Combine two conditions with `AND`.",
+      "`ORDER BY salary DESC, name` sorts by salary first, then by name for ties."
+    ],
+    "explanation": "Two people earn 95000, so the second sort key (`name`) decides their order. Without it the order of ties is not guaranteed, and in real systems it can change between runs."
+  },
+  {
+    "id": "ex2",
+    "type": "sql",
+    "title": "No department yet",
+    "prompt": "Find the `name` of every employee who has **no department** assigned.",
+    "starter": "SELECT name\nFROM employees\nWHERE dept_id = NULL;\n",
+    "solution": "SELECT name FROM employees WHERE dept_id IS NULL;",
+    "hints": [
+      "Run the starter: it returns nothing. Why?",
+      "Comparing with `= NULL` is never true. Use `IS NULL`."
+    ],
+    "explanation": "NULL means \"unknown\", so `dept_id = NULL` is unknown for every row and nothing comes back. `IS NULL` is the only correct test."
+  },
+  {
+    "id": "ex3",
+    "type": "sql",
+    "title": "Commission with a default",
+    "prompt": "For employees in departments **20 and 30**, show `name` and their commission as a column called `commission`. Use **0** when it's NULL. Sort by name.",
+    "starter": "SELECT name, commission_pct\nFROM employees\nWHERE ...\nORDER BY name;\n",
+    "solution": "SELECT name, NVL(commission_pct, 0) AS commission\nFROM employees\nWHERE dept_id IN (20, 30)\nORDER BY name;",
+    "ordered": true,
+    "hints": [
+      "`WHERE dept_id IN (20, 30)`",
+      "`NVL(commission_pct, 0) AS commission` (or `COALESCE`)."
+    ],
+    "explanation": "`NVL` is Oracle's function; `COALESCE` is the SQL standard and accepts more than two arguments, returning the first non-null one. Both work in this lab."
+  },
+  {
+    "id": "ex4",
+    "type": "quiz",
+    "title": "Alias in WHERE",
+    "prompt": "Why does this fail?\n\n```sql\nSELECT salary * 12 AS annual\nFROM employees\nWHERE annual > 1000000;\n```",
+    "options": [
+      "`AS` isn't allowed with arithmetic",
+      "WHERE runs before SELECT, so the alias `annual` doesn't exist yet",
+      "You must use HAVING for every calculated column",
+      "Aliases only work in GROUP BY"
+    ],
+    "answer": 1,
+    "explanation": "Logical order: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY. Repeat the expression (`WHERE salary * 12 > 1000000`) or wrap the query in a subquery."
+  }
+]

@@ -1,0 +1,76 @@
+{
+  "decks": [
+    {
+      "id": "java",
+      "title": "Java",
+      "cards": [
+        { "id": "java-pass-by-value", "q": "Is Java pass-by-value or pass-by-reference?", "a": "Always **pass-by-value**. For objects, the value copied is the **reference**, so a method can change the object's contents but can't make the caller's variable point to a new object." },
+        { "id": "java-stack-heap", "q": "What lives on the stack and what lives on the heap?", "a": "**Stack:** method frames with local variables and references (one stack per thread). **Heap:** all objects created with `new`, shared by all threads and cleaned up by the garbage collector." },
+        { "id": "java-equals-hashcode", "q": "What is the equals/hashCode contract?", "a": "If `a.equals(b)` is true, then `a.hashCode() == b.hashCode()` **must** be true. Override both together, otherwise HashMap/HashSet break (duplicates, failed lookups)." },
+        { "id": "java-string-immutable", "q": "Why is String immutable?", "a": "Safety as a HashMap key or file path, thread safety, the String pool (sharing is only safe if nobody can modify it), and the cached hashCode." },
+        { "id": "java-string-pool", "q": "How many objects does `new String(\"abc\")` create?", "a": "Up to **two**: the literal `\"abc\"` in the String pool (if not already there) plus a new String object on the heap." },
+        { "id": "java-sb", "q": "String vs StringBuilder vs StringBuffer?", "a": "String: immutable. StringBuilder: mutable, not synchronized, fastest; use it to build strings in loops. StringBuffer: mutable and synchronized (legacy, slower)." },
+        { "id": "java-hashmap", "q": "How does HashMap work internally?", "a": "An array of buckets. `hashCode()` picks the bucket, and `equals()` finds the key within it. Collisions form a list, which becomes a red-black tree after 8 entries (Java 8+). It resizes (doubles) when size > capacity × 0.75. Average O(1)." },
+        { "id": "java-arraylist-linkedlist", "q": "ArrayList vs LinkedList?", "a": "ArrayList: dynamic array, O(1) `get(i)`, compact, best in almost every case. LinkedList: doubly linked nodes, O(n) `get(i)`, more memory. Use ArrayDeque for queues and stacks." },
+        { "id": "java-checked", "q": "Checked vs unchecked exceptions?", "a": "Checked (extend `Exception`, e.g. IOException): the compiler forces you to catch or declare them, for recoverable situations. Unchecked (extend `RuntimeException`, e.g. NPE): not enforced, usually bugs or invalid input." },
+        { "id": "java-final", "q": "final vs finally vs finalize?", "a": "`final`: can't reassign (variable), override (method) or extend (class). `finally`: a block that always runs after try/catch. `finalize()`: a deprecated GC hook; don't use it." },
+        { "id": "java-overload-override", "q": "Overloading vs overriding?", "a": "Overloading: same name, different parameters, same class, resolved at **compile time**. Overriding: same signature in a subclass, resolved at **runtime** (polymorphism)." },
+        { "id": "java-abstract-interface", "q": "Abstract class vs interface?", "a": "An abstract class can have state, constructors and concrete methods; a class can extend only one. An interface defines a contract (plus default/static methods, no state); a class can implement many." },
+        { "id": "java-concurrent-hashmap", "q": "HashMap vs Hashtable vs ConcurrentHashMap?", "a": "HashMap: not thread-safe, allows a null key. Hashtable: legacy, locks every method. ConcurrentHashMap: thread-safe with fine-grained locking and good performance; no nulls." },
+        { "id": "java-immutable-class", "q": "How do you make a class immutable?", "a": "Make it `final`, all fields `private final`, no setters, set everything in the constructor, and make defensive copies of mutable fields (in the constructor and getters). Or use a `record` with immutable components." }
+      ]
+    },
+    {
+      "id": "dsa",
+      "title": "DSA",
+      "cards": [
+        { "id": "dsa-bigo-sort", "q": "Time complexity of `Arrays.sort` / `Collections.sort`?", "a": "O(n log n). Primitives use dual-pivot quicksort; objects use TimSort (stable)." },
+        { "id": "dsa-two-pointers", "q": "When do you use two pointers?", "a": "Sorted array pair problems, palindromes and reversal (opposite ends); in-place filtering like removing duplicates or moving zeroes (slow/fast); contiguous subarrays (sliding window)." },
+        { "id": "dsa-hashing", "q": "What's the general trick to turn O(n²) into O(n)?", "a": "Replace the inner *search* loop with a HashMap/HashSet lookup that remembers what you've already seen. It trades O(n) memory for time." },
+        { "id": "dsa-binary-search", "q": "Binary search: requirement and complexity?", "a": "The data must be **sorted** (or the condition monotonic). O(log n). Use `mid = lo + (hi - lo) / 2` to avoid int overflow." },
+        { "id": "dsa-stack-queue", "q": "Stack vs queue, and which Java class?", "a": "Stack: LIFO (undo, matching brackets, DFS). Queue: FIFO (BFS, task scheduling). Use `ArrayDeque` for both: `push/pop` and `offer/poll`." },
+        { "id": "dsa-space", "q": "What is the space complexity of a recursive function?", "a": "At least O(depth of recursion), because each call adds a stack frame. Very deep recursion causes a `StackOverflowError`." }
+      ]
+    },
+    {
+      "id": "sql",
+      "title": "SQL",
+      "cards": [
+        { "id": "sql-where-having", "q": "WHERE vs HAVING?", "a": "WHERE filters **rows** before grouping and can't use aggregates. HAVING filters **groups** after GROUP BY and can use aggregates." },
+        { "id": "sql-order", "q": "Logical execution order of a SELECT?", "a": "FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → FETCH/LIMIT." },
+        { "id": "sql-null", "q": "Why does `WHERE col = NULL` return nothing?", "a": "Any comparison with NULL is *unknown*, not true. Use `IS NULL` / `IS NOT NULL`, and `NVL`/`COALESCE` for defaults." },
+        { "id": "sql-joins", "q": "INNER vs LEFT JOIN?", "a": "INNER: only matching rows from both tables. LEFT: every row from the left table, with NULLs where the right side has no match." },
+        { "id": "sql-count", "q": "COUNT(*) vs COUNT(column)?", "a": "COUNT(*) counts rows. COUNT(column) counts only non-NULL values. After a LEFT JOIN, count a right-table column to get 0 for no matches." },
+        { "id": "sql-second-highest", "q": "How do you get the second-highest salary?", "a": "`SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees);` or use `DENSE_RANK() OVER (ORDER BY salary DESC)` and filter rank = 2." },
+        { "id": "sql-index", "q": "What is an index, and what's the trade-off?", "a": "A sorted structure (usually a B-tree) that makes lookups O(log n) instead of a full scan. Trade-off: extra storage and slower INSERT/UPDATE/DELETE. Index the columns used in WHERE, JOIN and ORDER BY." },
+        { "id": "sql-delete-truncate", "q": "DELETE vs TRUNCATE vs DROP (Oracle)?", "a": "DELETE: DML, removes rows (can use WHERE), can be rolled back. TRUNCATE: DDL, removes all rows fast, no rollback. DROP: removes the table itself." }
+      ]
+    },
+    {
+      "id": "spring-web",
+      "title": "Spring & Web",
+      "cards": [
+        { "id": "spring-ioc", "q": "What are IoC and DI?", "a": "Inversion of Control: the container (Spring's ApplicationContext) creates and wires objects, not your code. Dependency Injection is how: dependencies are passed in, preferably through the constructor." },
+        { "id": "spring-constructor", "q": "Why prefer constructor injection?", "a": "Fields can be `final`, the object is always complete, dependencies are explicit, and it's easy to unit test with `new` and fakes or mocks." },
+        { "id": "spring-scope", "q": "Default bean scope, and what does it imply?", "a": "**Singleton**: one instance shared by all threads. Keep services stateless (no per-request data in fields)." },
+        { "id": "spring-transactional", "q": "Does @Transactional roll back on checked exceptions?", "a": "Not by default. Only on RuntimeException and Error. Use `rollbackFor = Exception.class`. Also, it only works through the Spring proxy: a call to another method in the same class (self-invocation) bypasses it." },
+        { "id": "spring-component-types", "q": "@Component vs @Service vs @Repository vs @Controller?", "a": "All register beans. @Service marks business logic. @Repository adds translation of persistence exceptions. @Controller/@RestController handle web requests (@RestController = @Controller + @ResponseBody)." },
+        { "id": "web-401-403", "q": "401 vs 403?", "a": "401 Unauthorized: not authenticated (missing or invalid credentials). 403 Forbidden: authenticated, but not allowed to do this." },
+        { "id": "web-idempotent", "q": "Which HTTP methods are idempotent?", "a": "GET, PUT, DELETE (and HEAD, OPTIONS). POST is not, and PATCH isn't guaranteed to be." },
+        { "id": "web-cors", "q": "What is CORS and who fixes it?", "a": "A browser rule that blocks cross-origin calls unless the **server** allows the origin through `Access-Control-Allow-*` headers, sometimes after an OPTIONS preflight. The fix belongs on the server (or use a dev proxy)." }
+      ]
+    },
+    {
+      "id": "angular",
+      "title": "Angular",
+      "cards": [
+        { "id": "ng-binding", "q": "The four kinds of data binding in Angular?", "a": "Interpolation `{{ }}`, property binding `[prop]`, event binding `(event)`, two-way binding `[(ngModel)]`." },
+        { "id": "ng-input-output", "q": "How do parent and child components communicate?", "a": "Parent → child with `@Input()` (or signal `input()`). Child → parent with `@Output()` EventEmitter. Unrelated components use a shared service." },
+        { "id": "ng-oninit", "q": "Constructor vs ngOnInit?", "a": "Constructor: only dependency injection. ngOnInit: runs once after the first @Input values are set; load data here." },
+        { "id": "ng-observable", "q": "Observable vs Promise?", "a": "A Promise has one value and starts immediately (eager). An Observable can emit many values, is lazy (cold: runs on subscribe), can be cancelled (unsubscribe), and has operators (map, switchMap…)." },
+        { "id": "ng-switchmap", "q": "What does switchMap do, e.g. for a search box?", "a": "For each new value, it cancels the previous inner Observable and switches to a new one. Typing fast cancels outdated HTTP calls, so stale results never overwrite newer ones." },
+        { "id": "ng-change-detection", "q": "What does ChangeDetectionStrategy.OnPush do?", "a": "The component is re-checked only when an @Input **reference** changes, an event fires inside it, an async pipe emits, or a signal it reads changes. It's faster, but requires immutable updates." }
+      ]
+    }
+  ]
+}
