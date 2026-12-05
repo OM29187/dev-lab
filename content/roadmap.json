@@ -35,7 +35,8 @@
     "lessons": [
       "web/01-http-rest",
       "java/12-concurrency-basics",
-      "java/13-concurrency-advanced"
+      "java/13-concurrency-advanced",
+      "java/14-jvm-memory-gc"
     ]
   },
   {

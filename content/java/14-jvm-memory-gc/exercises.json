@@ -1,0 +1,71 @@
+[
+  {
+    "id": "ex1",
+    "type": "predict",
+    "title": "Class loading, stack and reachability",
+    "prompt": "Predict all eight lines.",
+    "file": "ex1.java",
+    "hints": [
+      "`Config` isn't loaded when the program starts, only when it's first used. Its static field initializer and static block run in source order, once.",
+      "`String` is loaded by the **bootstrap** class loader. How does Java represent that loader?",
+      "Each call to `dive()` adds a frame to the stack until it runs out of space.",
+      "An object stays alive as long as **any** reachable reference points to it."
+    ],
+    "explanation": "`main started` prints first, because `Config` loads lazily on first use. That first use runs initialization in source order: `reading name` (the static field), then `Config loaded` (the static block), then `dev-lab` is printed. The second access just prints `dev-lab`, because initialization happens only once. The bootstrap loader is native code, so `getClassLoader()` returns `null`. Infinite recursion fills the thread's stack, and the JVM throws `StackOverflowError` after thousands of frames → `true`. Setting `a = null` doesn't free the object, because `b` still points to it → `true`."
+  },
+  {
+    "id": "ex2",
+    "type": "quiz",
+    "title": "Where does it live?",
+    "prompt": "```java\nclass OrderService {\n    static Map<Long, Order> CACHE = new HashMap<>();\n    void place(Order o) {\n        int qty = o.qty();\n        CACHE.put(o.id(), o);\n    }\n}\n```\nWhich statement is correct (Java 8+)?",
+    "options": [
+      "`qty` is on the heap; the `HashMap` is in Metaspace",
+      "`qty` is on the calling thread's stack; the `HashMap` and the `Order`s are on the heap; the class's metadata is in Metaspace",
+      "Everything static, including the `HashMap`, lives in PermGen",
+      "`CACHE` objects are never on the heap because the field is static"
+    ],
+    "answer": 1,
+    "explanation": "Local primitives like `qty` live in the method's stack frame. **Every object**, including ones referenced by static fields, lives on the heap. Metaspace holds class metadata (methods, bytecode), not your objects. PermGen no longer exists (removed in Java 8). By the way, this static `CACHE` is a classic leak: it's a GC root that only grows."
+  },
+  {
+    "id": "ex3",
+    "type": "quiz",
+    "title": "OutOfMemoryError in production",
+    "prompt": "Your Spring Boot service crashes every few days with `java.lang.OutOfMemoryError: Java heap space`. Memory use climbs steadily after each restart. What should you do **first**?",
+    "options": [
+      "Double `-Xmx` and move on",
+      "Add `System.gc()` calls after each request",
+      "Enable `-XX:+HeapDumpOnOutOfMemoryError`, analyze the dump in Eclipse MAT or VisualVM, and find what holds the largest objects (their path to a GC root)",
+      "Switch from G1 to the Serial collector"
+    ],
+    "answer": 2,
+    "explanation": "Steadily climbing memory after each restart points to a **leak**: something reachable keeps growing (often a static map, an unbounded cache, or listeners that are never removed). A heap dump shows which objects use the memory and **who references them**. A bigger heap only delays the crash. `System.gc()` can't free reachable objects, and changing collectors doesn't change what's reachable."
+  },
+  {
+    "id": "ex4",
+    "type": "java",
+    "title": "Fix a leaking cache with LRU",
+    "prompt": "`ProductCache` keeps every entry forever, which is a memory leak. Turn it into an **LRU cache** with a fixed capacity: when full, adding a new key evicts the **least recently used** entry, and `get` counts as a use.\n\nExpected output:\n```\n[p1, p2, p3]\n[p3, p1, p4]\nnull\nsize after 1000 puts: 3\n```",
+    "file": "ex4.java",
+    "solution": "ex4.solution.java",
+    "hints": [
+      "`new LinkedHashMap<>(16, 0.75f, true)`: the third argument `true` means **access order** (each `get` moves the entry to the end).",
+      "Subclass it anonymously and override `protected boolean removeEldestEntry(Map.Entry<K, V> eldest)`. Return `true` when `size() > capacity`, and the map removes the oldest entry for you.",
+      "Inside the anonymous class, `capacity` refers to the outer field. Write `ProductCache.this.capacity` to make that explicit."
+    ],
+    "explanation": "This is the famous **LRU cache** interview question, and it's also a real fix for unbounded caches. `LinkedHashMap` keeps a doubly linked list through its entries; with access order, `get` moves an entry to the tail, and `removeEldestEntry` (called after every `put`) drops the head. All operations are O(1). If asked to build it from scratch: a `HashMap<K, Node>` plus your own doubly linked list. In production, use a cache library like Caffeine, with size limits and expiry."
+  },
+  {
+    "id": "ex5",
+    "type": "java",
+    "title": "Recursion to iteration",
+    "prompt": "`sum(node)` is recursive: one stack frame per node. On a 1,000,000-node list it throws `StackOverflowError`. Rewrite it with a **loop**.\n\nExpected output:\n```\n6\n500000500000\n```",
+    "file": "ex5.java",
+    "solution": "ex5.solution.java",
+    "hints": [
+      "Keep a running `long total = 0;`.",
+      "Walk the list: `for (Node cur = node; cur != null; cur = cur.next) total += cur.value;`."
+    ],
+    "explanation": "Each recursive call pushes a frame onto the thread's stack (typically 512 KB–1 MB), so the depth is limited to tens of thousands of calls. Java does **not** do tail-call optimization, so even tail-recursive code can overflow. The loop uses O(1) stack space. In interviews, when you write a recursive solution, mention its O(depth) stack usage, and offer the iterative version for inputs that can be very deep (long lists, skewed trees)."
+  }
+]

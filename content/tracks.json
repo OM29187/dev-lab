@@ -18,7 +18,8 @@
       "10-lambdas-functional",
       "11-streams",
       "12-concurrency-basics",
-      "13-concurrency-advanced"
+      "13-concurrency-advanced",
+      "14-jvm-memory-gc"
     ]
   },
   {
