@@ -1,0 +1,72 @@
+[
+  {
+    "id": "ex1",
+    "type": "quiz",
+    "title": "What does volatile give you?",
+    "prompt": "A field is declared `private volatile int count;` and 4 threads each run `count++` 10,000 times. What is true?",
+    "options": [
+      "The result is always 40,000: `volatile` makes `count++` atomic",
+      "Each thread sees the latest value when it reads, but increments can still be lost, so the result can be less than 40,000",
+      "It doesn't compile: `volatile` only works with `boolean`",
+      "The threads run one after another, so the result is 40,000 but slow"
+    ],
+    "answer": 1,
+    "explanation": "`volatile` guarantees **visibility** (every read sees the latest write) and prevents reordering around it. It doesn't make read-modify-write sequences atomic: two threads can still read the same value and both write value + 1. Use `AtomicInteger.incrementAndGet()` or `synchronized`. `volatile` is right for a single writer + many readers, such as a `running` flag."
+  },
+  {
+    "id": "ex2",
+    "type": "predict",
+    "title": "CompletableFuture pipelines",
+    "prompt": "Predict all five lines. The tasks run on other threads, but each `join()` waits, so the output order is fixed.",
+    "file": "ex2.java",
+    "hints": [
+      "`thenApply` transforms the price (20 → 21). `thenCombine` waits for both futures and combines them.",
+      "`thenCompose` chains a second async call that depends on the first result (like `flatMap`).",
+      "When a stage fails, the following `thenApply` is skipped, and `exceptionally` gets the error. The error is wrapped: `ex.getCause()` is the original exception.",
+      "`join()` throws an unchecked `CompletionException` that wraps the real cause."
+    ],
+    "explanation": "`21 * 2 = 42`. `thenCompose` produces `user-7`, then `thenApply` makes it `USER-7`. The failing future skips `x * 100`; `exceptionally` receives a `CompletionException` whose cause is the `IllegalStateException`, prints `recovered from db down`, and returns `-1`. Finally, `10 / 0` throws `ArithmeticException` inside the task, and `join()` rethrows it wrapped in a `CompletionException`, so the cause's simple name is `ArithmeticException`."
+  },
+  {
+    "id": "ex3",
+    "type": "java",
+    "title": "Lock-free page statistics",
+    "prompt": "8 threads report 10,000 page visits. Make `PageStats` thread-safe **without** `synchronized`: an `AtomicInteger` for the total and a `ConcurrentHashMap` for per-page counts. Each visit must update the map with **one atomic operation**.\n\nExpected output:\n```\ntotal = 10000\n{/cart=3333, /home=5000, /login=1667}\n```",
+    "file": "ex3.java",
+    "solution": "ex3.solution.java",
+    "hints": [
+      "Fields: `private final AtomicInteger total = new AtomicInteger();` and `private final ConcurrentHashMap<String, Integer> counts = new ConcurrentHashMap<>();`.",
+      "`total.incrementAndGet()` and `counts.merge(page, 1, Integer::sum)`.",
+      "`perPage()` can return `new TreeMap<>(counts)`: a sorted copy."
+    ],
+    "explanation": "`merge` is atomic for a single key: it reads, combines and writes under the map's per-bucket lock, so no visit is lost. The broken alternative, `counts.put(page, counts.getOrDefault(page, 0) + 1)`, is two separate operations and loses updates under load, even though each call on its own is thread-safe. Returning a `TreeMap` copy gives the caller a stable, sorted snapshot that later visits can't change."
+  },
+  {
+    "id": "ex4",
+    "type": "java",
+    "title": "Call two services in parallel",
+    "prompt": "`productCard` calls two slow services one after the other (≈600 ms). Use `CompletableFuture.supplyAsync` to call them **in parallel** (≈300 ms), combine the results, and return `\"<product>: unavailable\"` if either call fails.\n\nExpected output:\n```\nlaptop: Rs 55000, 3 in stock\nfast: ran in parallel\nmouse: Rs 1200, 0 in stock\ndrone: unavailable\n```",
+    "file": "ex4.java",
+    "solution": "ex4.solution.java",
+    "hints": [
+      "Start both: `var price = CompletableFuture.supplyAsync(() -> fetchPrice(product));`, and the same for stock.",
+      "Combine them with `price.thenCombine(stock, (p, s) -> ...)`.",
+      "Add `.exceptionally(ex -> product + \": unavailable\")`, then `.join()` to get the String."
+    ],
+    "explanation": "Both futures start immediately, so the total time is the **slowest** call, not the sum. That's the most common real use of `CompletableFuture` in Spring services: aggregating several downstream APIs for one page. `exceptionally` turns any failure into a fallback (like a circuit breaker's fallback). In production, pass a dedicated executor to `supplyAsync` for blocking I/O, or use virtual threads."
+  },
+  {
+    "id": "ex5",
+    "type": "quiz",
+    "title": "When do virtual threads help?",
+    "prompt": "Which workload gets the **biggest** benefit from switching to virtual threads (Java 21)?",
+    "options": [
+      "Resizing 1,000 images on an 8-core machine",
+      "A REST service where each request spends most of its time waiting for a database and two HTTP APIs",
+      "A single long-running loop that calculates prime numbers",
+      "Sorting a 10-million-element array"
+    ],
+    "answer": 1,
+    "explanation": "Virtual threads make **blocking** cheap: while a request waits for the DB or an HTTP API, its virtual thread is parked, and the carrier OS thread serves other requests. So thousands of concurrent requests no longer need thousands of OS threads. CPU-bound work (images, primes, sorting) is limited by the number of cores, and virtual threads don't add cores. In Spring Boot 3.2+, enable them with `spring.threads.virtual.enabled=true`."
+  }
+]

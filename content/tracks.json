@@ -17,7 +17,8 @@
       "09-collections-generics",
       "10-lambdas-functional",
       "11-streams",
-      "12-concurrency-basics"
+      "12-concurrency-basics",
+      "13-concurrency-advanced"
     ]
   },
   {
